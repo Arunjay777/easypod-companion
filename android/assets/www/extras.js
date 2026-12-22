@@ -98,20 +98,35 @@
 
   function draw3dDevice() {
     const c = $("arCanvas");
-    if (!c || arMode !== "3d") return;
+    if (!c) return;
     const ctx = c.getContext("2d");
     const w = c.width, h = c.height;
     ctx.clearRect(0, 0, w, h);
 
-    // Subtle radial lab grid floor
+    const isCamActive = arMode === "cam" && !!arStream;
     const cx = w / 2, cy = h / 2 + 12;
     ctx.save();
-    ctx.strokeStyle = "rgba(141, 240, 220, 0.14)";
-    ctx.lineWidth = 1;
-    for (let r = 45; r <= 180; r += 45) {
+
+    if (isCamActive) {
+      // Translucent AR floating alignment guide drawn over live camera video
+      ctx.strokeStyle = "rgba(141, 240, 220, 0.85)";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(cx, cy + 118, r * 1.15, r * 0.24, 0, 0, Math.PI * 2);
+      ctx.moveTo(cx - 28, cy - 12); ctx.lineTo(cx + 28, cy - 12);
+      ctx.moveTo(cx, cy - 40); ctx.lineTo(cx, cy + 16);
       ctx.stroke();
+
+      // Subtle translucent ghost device outline so user aligns Easypod flat
+      ctx.globalAlpha = 0.42;
+    } else {
+      // Subtle radial lab grid floor for 3D / Simulated AR mode
+      ctx.strokeStyle = "rgba(141, 240, 220, 0.16)";
+      ctx.lineWidth = 1;
+      for (let r = 45; r <= 180; r += 45) {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 118, r * 1.15, r * 0.24, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
 
     // 3D pseudo-perspective width & depth factor from yaw
@@ -207,27 +222,30 @@
     ctx.fill();
 
     // Active hotspot callout pill
-    const hs = HOTSPOTS.find((x) => x.id === activeHotspot) || HOTSPOTS[0];
-    ctx.fillStyle = "rgba(9, 29, 38, 0.85)";
-    roundRect(ctx, 14, 14, Math.min(w - 28, 310), 48, 12);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(141, 240, 220, 0.5)";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.fillStyle = "#8df0dc";
-    ctx.font = "bold 12px sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText(hs.label, 26, 33);
-    ctx.fillStyle = "#e2f2f4";
-    ctx.font = "11px sans-serif";
-    const shortDesc = hs.desc.length > 52 ? hs.desc.slice(0, 50) + "…" : hs.desc;
-    ctx.fillText(shortDesc, 26, 50);
+    ctx.globalAlpha = 1;
+    if (!isCamActive) {
+      const hs = HOTSPOTS.find((x) => x.id === activeHotspot) || HOTSPOTS[0];
+      ctx.fillStyle = "rgba(9, 29, 38, 0.85)";
+      roundRect(ctx, 14, 14, Math.min(w - 28, 320), 48, 12);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(141, 240, 220, 0.5)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#8df0dc";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(hs.label, 26, 33);
+      ctx.fillStyle = "#e2f2f4";
+      ctx.font = "11px sans-serif";
+      const shortDesc = hs.desc.length > 52 ? hs.desc.slice(0, 50) + "…" : hs.desc;
+      ctx.fillText(shortDesc, 26, 50);
 
-    // Bottom rotation hint
-    ctx.fillStyle = "rgba(213, 241, 244, 0.68)";
-    ctx.font = "11px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(`Yaw: ${Math.round(((yaw * 180) / Math.PI) % 360)}° · Drag horizontally to inspect`, cx, h - 10);
+      // Bottom rotation hint
+      ctx.fillStyle = "rgba(213, 241, 244, 0.72)";
+      ctx.font = "11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`Yaw: ${Math.round(((yaw * 180) / Math.PI) % 360)}° · Drag horizontally to rotate 360°`, cx, h - 10);
+    }
     ctx.restore();
   }
 
@@ -243,34 +261,41 @@
   }
 
   function animate3d() {
-    if (autoSpin && arMode === "3d" && !dragging) yaw += 0.008;
+    if (autoSpin && !dragging) yaw += 0.008;
     draw3dDevice();
     requestAnimationFrame(animate3d);
   }
 
   async function startCameraAr() {
     stopCameraAr();
+    const vid = $("arVideo");
+    const canvas = $("arCanvas");
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error("Camera API unavailable on this device/browser");
       }
       arStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: arFacing },
+        video: { facingMode: { ideal: arFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
         audio: false
       });
-      const vid = $("arVideo");
       vid.srcObject = arStream;
+      await vid.play();
       vid.hidden = false;
-      $("arCanvas").style.visibility = "hidden";
+      canvas.style.visibility = "visible";
       $("arHud").hidden = false;
       $("btnArCamToggle").textContent = "Stop Camera AR";
       $("arModeBadge").textContent = "LIVE AR";
-      showToast("Camera AR active — align reticle on target site");
+      $("arHintText").textContent = "Live camera active — align the pulsing AR ring flat against your site.";
+      showToast("Live Camera AR started!");
     } catch (e) {
+      arStream = null;
+      vid.hidden = true;
+      canvas.style.visibility = "visible";
       $("arHud").hidden = false;
-      $("arVideo").hidden = true;
-      $("arCanvas").style.visibility = "visible";
-      showToast("Camera unavailable — using Interactive 3D AR mode");
+      $("btnArCamToggle").textContent = "Retry Camera AR";
+      $("arModeBadge").textContent = "SIMULATED AR";
+      $("arHintText").textContent = "Camera blocked/unavailable — showing interactive Simulated AR overlay.";
+      showToast("Using Simulated AR mode (allow camera permission for live feed)");
     }
   }
 
@@ -279,7 +304,10 @@
       arStream.getTracks().forEach((t) => t.stop());
       arStream = null;
     }
-    if ($("arVideo")) $("arVideo").hidden = true;
+    if ($("arVideo")) {
+      $("arVideo").srcObject = null;
+      $("arVideo").hidden = true;
+    }
     if ($("arCanvas")) $("arCanvas").style.visibility = "visible";
     if ($("btnArCamToggle")) $("btnArCamToggle").textContent = "Start Camera AR";
   }
@@ -293,11 +321,14 @@
     $("arGuideSelect").hidden = mode !== "cam";
     $("btnArAutoSpin").hidden = mode !== "3d";
     $("arHud").hidden = mode !== "cam";
-    $("arModeBadge").textContent = mode === "cam" ? "CAMERA AR" : "3D VIRTUAL";
-    $("arHintText").textContent = mode === "cam"
-      ? "Tap Start Camera AR to overlay guides onto your real camera feed."
-      : "Drag on the 3D device to rotate 360° or tap a part below.";
-    if (mode === "3d") stopCameraAr();
+    if (mode === "cam") {
+      $("arModeBadge").textContent = "STARTING AR…";
+      startCameraAr();
+    } else {
+      stopCameraAr();
+      $("arModeBadge").textContent = "3D VIRTUAL";
+      $("arHintText").textContent = "Drag on the 3D device to rotate 360° or tap a part below.";
+    }
   }
 
   function renderArPanel() {

@@ -313,8 +313,54 @@
     return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
+  function updateFbBadge() {
+    const badge = $("fbStatusBadge");
+    if (!badge) return;
+    const connected = window.FirebaseService && FirebaseService.isConnected();
+    if (connected) {
+      const cfg = FirebaseService.getConfig();
+      badge.textContent = `Firebase Connected (${cfg ? cfg.projectId : "cloud"})`;
+      badge.className = "pill green";
+    } else {
+      badge.textContent = "Local Auth Mode";
+      badge.className = "pill teal";
+    }
+  }
+
   async function loginWith(email, password, remember) {
     const cleanEmail = email.trim().toLowerCase();
+    // Use real Firebase Auth if connected
+    if (window.FirebaseService && FirebaseService.isConnected()) {
+      try {
+        const fbUser = await FirebaseService.signIn(cleanEmail, password);
+        if (fbUser.status === "suspended") return setError("This account is suspended. Contact an Admin.");
+        if (selectedRole === "admin" && fbUser.role !== "admin") {
+          await FirebaseService.signOut();
+          return setError("This Firebase account does not have Admin role.");
+        }
+        let local = users.find((u) => u.email.toLowerCase() === cleanEmail);
+        if (!local) {
+          local = { id: fbUser.uid, name: fbUser.name, email: cleanEmail, role: fbUser.role, status: "active", salt: "", hash: "", createdAt: fbUser.createdAt || Date.now(), lastLogin: Date.now() };
+          users.push(local);
+        } else {
+          local.lastLogin = Date.now();
+          local.role = fbUser.role;
+        }
+        saveJson(USERS_KEY, users);
+        currentSession = { userId: local.id, email: local.email, role: local.role, loginAt: Date.now(), firebase: true };
+        if (remember) saveJson(SESSION_KEY, currentSession);
+        else try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentSession)); } catch {}
+        addAudit(cleanEmail, `Signed in via Firebase (${local.role})`);
+        $("authPassword").value = "";
+        applySession();
+        showToast(`Welcome back, ${local.name}!`);
+        if (local.role === "admin") $("navAdminItem").click();
+        return;
+      } catch (err) {
+        return setError(err.message || "Firebase sign-in failed.");
+      }
+    }
+
     const user = users.find((u) => u.email.toLowerCase() === cleanEmail);
     if (!user) return setError("Account not found for that email.");
     if (user.status !== "active") return setError("This account is suspended. Contact an Admin.");
@@ -343,7 +389,10 @@
     }
   }
 
-  function signOut() {
+  async function signOut() {
+    if (window.FirebaseService && FirebaseService.isConnected()) {
+      await FirebaseService.signOut();
+    }
     if (currentSession) addAudit(currentSession.email, "Signed out");
     currentSession = null;
     try { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY); } catch {}
@@ -380,6 +429,25 @@
       if (!name) return setError("Please enter your full name.");
       if (password.length < 6) return setError("Password must be at least 6 characters.");
       if (password !== confirmPw) return setError("Passwords do not match.");
+      if (window.FirebaseService && FirebaseService.isConnected()) {
+        try {
+          const fbUser = await FirebaseService.signUp(name, email, password, "user");
+          const uObj = { id: fbUser.uid, name, email, role: "user", status: "active", salt: "", hash: "", createdAt: Date.now(), lastLogin: Date.now() };
+          users.push(uObj);
+          saveJson(USERS_KEY, users);
+          currentSession = { userId: uObj.id, email, role: "user", loginAt: Date.now(), firebase: true };
+          saveJson(SESSION_KEY, currentSession);
+          addAudit(email, "Registered via Firebase Auth");
+          $("authForm").reset();
+          authMode = "login";
+          applySession();
+          showToast(`Firebase account created — welcome, ${name}!`);
+          return;
+        } catch (err) {
+          return setError(err.message || "Firebase registration failed.");
+        }
+      }
+
       if (users.some((u) => u.email.toLowerCase() === email)) return setError("An account with this email already exists.");
 
       const salt = makeSalt();
@@ -463,6 +531,51 @@
     showToast("Users CSV exported");
   });
 
+  $("btnForgotPw").addEventListener("click", async () => {
+    const email = ($("authEmail").value || "").trim().toLowerCase();
+    if (window.FirebaseService && FirebaseService.isConnected()) {
+      if (!email) return setError("Enter your email address first, then click Forgot password.");
+      try {
+        await FirebaseService.sendPasswordReset(email);
+        showToast(`Password reset email sent to ${email}`);
+        setError("");
+      } catch (err) {
+        setError(err.message || "Could not send reset email.");
+      }
+    } else {
+      setError("Local mode: ask an Admin to reset your password, or use Demo User / Demo Admin quick sign-in.");
+    }
+  });
+
+  $("btnOpenFbModal").addEventListener("click", () => {
+    const cfg = window.FirebaseService && FirebaseService.getConfig();
+    $("fbConfigInput").value = cfg ? JSON.stringify(cfg, null, 2) : "";
+    $("firebaseModal").hidden = false;
+  });
+  $("btnCloseFbModal").addEventListener("click", () => { $("firebaseModal").hidden = true; });
+  $("btnSaveFbConfig").addEventListener("click", async () => {
+    try {
+      const cfg = JSON.parse($("fbConfigInput").value.trim());
+      FirebaseService.saveConfig(cfg);
+      const res = await FirebaseService.init(cfg);
+      updateFbBadge();
+      $("firebaseModal").hidden = true;
+      showToast(res.connected ? `Connected to Firebase: ${res.projectId}` : `Saved config (status: ${res.reason})`);
+    } catch (e) {
+      showToast("Invalid JSON config: " + e.message);
+    }
+  });
+  $("btnDisconnectFb").addEventListener("click", () => {
+    if (window.FirebaseService) FirebaseService.clearConfig();
+    updateFbBadge();
+    $("firebaseModal").hidden = true;
+    showToast("Switched back to Local Auth Mode");
+  });
+
   // Boot
-  ensureSeedUsers().then(applySession);
+  ensureSeedUsers().then(async () => {
+    if (window.FirebaseService) await FirebaseService.init();
+    updateFbBadge();
+    applySession();
+  });
 })();

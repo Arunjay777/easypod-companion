@@ -20,6 +20,8 @@ import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -27,6 +29,7 @@ import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
@@ -63,10 +66,44 @@ public class MainActivity extends Activity {
         ws.setLoadWithOverviewMode(true);
         ws.setBuiltInZoomControls(false);
         ws.setDisplayZoomControls(false);
+        ws.setCacheMode(WebSettings.LOAD_NO_CACHE);
         ws.setMediaPlaybackRequiresUserGesture(false);
 
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
-        webView.setWebViewClient(new WebViewClient());
+        // Serve bundled assets over https://appassets.androidplatform.net/ so Camera AR (getUserMedia),
+        // WebCrypto (SHA-256), and Firebase SDK all work in a true secure HTTPS context offline/online!
+        webView.setWebViewClient(new WebViewClient() {
+            private static final String ASSET_HOST = "appassets.androidplatform.net";
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri url = request.getUrl();
+                if (ASSET_HOST.equals(url.getHost())) {
+                    String path = url.getPath();
+                    if (path == null || path.equals("/") || path.isEmpty()) path = "/index.html";
+                    String assetPath = "www" + path;
+                    try {
+                        InputStream is = getAssets().open(assetPath);
+                        String mime = guessMime(path);
+                        return new WebResourceResponse(mime, "UTF-8", is);
+                    } catch (Exception ignored) {
+                        return null;
+                    }
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
+            private String guessMime(String path) {
+                String p = path.toLowerCase();
+                if (p.endsWith(".html")) return "text/html";
+                if (p.endsWith(".css")) return "text/css";
+                if (p.endsWith(".js")) return "application/javascript";
+                if (p.endsWith(".json")) return "application/json";
+                if (p.endsWith(".png")) return "image/png";
+                if (p.endsWith(".svg")) return "image/svg+xml";
+                return "application/octet-stream";
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
@@ -96,7 +133,7 @@ public class MainActivity extends Activity {
         });
 
         setContentView(webView);
-        webView.loadUrl("file:///android_asset/www/index.html");
+        webView.loadUrl("https://appassets.androidplatform.net/index.html");
     }
 
     @Override
