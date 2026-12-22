@@ -1,14 +1,13 @@
 {
-  "name": "Easypod Companion — Injection Tracker",
+  "name": "Easypod Companion",
   "short_name": "Easypod",
-  "description": "Private, offline-first injection log, site rotation map, cartridge & shelf-life tracker, growth chart, and supply manager for Easypod™ users.",
+  "description": "Full-featured offline companion app for Easypod™ auto-injector users: guided injection timer, 8-site rotation map, cartridge & room-temp timer, growth charts, travel planner, clinic notes, and Android APK.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f3f7f9",
+  "background_color": "#f1f5f8",
   "theme_color": "#0a6c74",
-  "categories": ["health", "medical", "lifestyle"],
   "icons": [
     {
       "src": "icon.png",

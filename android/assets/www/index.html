@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Easypod Companion — App</title>
+  <meta name="description" content="Complete offline-first Easypod™ companion app: dashboard, guided injection timer, 8-site rotation map, analytics, cartridge & room-temp timer, growth charts, travel planner, and clinic notes." />
+  <meta name="theme-color" content="#0a6c74" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Easypod" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Desktop / Tablet Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <img src="icon.png" alt="Easypod Companion" class="brand-logo" />
+        <div>
+          <div class="brand-name">Easypod</div>
+          <div class="brand-sub">Companion App</div>
+        </div>
+      </div>
+
+      <div class="sidebar-profile">
+        <label for="sideProfileSelect" class="sr-only">Profile</label>
+        <select id="sideProfileSelect" class="profile-picker"></select>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-view="log">
+          <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          <span>Log Dose</span>
+        </button>
+        <button type="button" class="nav-item" data-view="sites">
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+          <span>Site Map</span>
+        </button>
+        <button type="button" class="nav-item" data-view="history">
+          <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7a6.99 6.99 0 0 1-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+          <span>History &amp; Charts</span>
+        </button>
+        <button type="button" class="nav-item" data-view="cartridge">
+          <svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM9 4h6v2H9V4zm9 16H6V8h12v12zm-3-9h-2V9h-2v2H9v2h2v2h2v-2h2v-2z"/></svg>
+          <span>Cartridge &amp; Stock</span>
+        </button>
+        <button type="button" class="nav-item" data-view="growth">
+          <svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z"/></svg>
+          <span>Growth &amp; Clinic</span>
+        </button>
+        <button type="button" class="nav-item" data-view="travel">
+          <svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+          <span>Travel &amp; Reminders</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54A.48.48 0 0 0 14 2h-4a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.5.5 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h4c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+          <span>Settings &amp; APK</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="downloads/EasypodCompanion-debug.apk" download class="apk-mini-btn" id="sideApkLink">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>
+          Download Android APK
+        </a>
+        <p class="side-note">Tracking log only · Does not control Easypod™ device</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-col">
+      <!-- Top App Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <img src="icon.png" alt="" class="mobile-logo" />
+          <div>
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            <div class="page-sub" id="pageSub">Easypod™ companion overview</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="countdown-chip" id="topCountdownChip" title="Time until next scheduled reminder">
+            <span class="pulse-dot"></span>
+            <span id="topCountdownText">Next: --:--:--</span>
+          </div>
+          <button type="button" class="icon-btn" id="btnTheme" title="Toggle light/dark mode" aria-label="Toggle theme">◐</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnTopQuickLog">+ Log Dose</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnInstallPwa" hidden>Install</button>
+        </div>
+      </header>
+
+      <!-- Demo Banner -->
+      <div class="demo-banner" id="demoBanner" hidden>
+        <span><strong>Demo data loaded</strong> so every chart, heatmap &amp; gauge works right away.</span>
+        <button type="button" class="btn-link" id="btnClearDemoStartFresh">Start Fresh (Clear Demo)</button>
+      </div>
+
+      <!-- Smart Alerts Strip -->
+      <div class="alerts-bar" id="alertsBar" hidden></div>
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <!-- Hero Dose Row -->
+        <div class="dash-top-grid">
+          <div class="hero-card">
+            <div class="hero-head">
+              <span class="hero-date" id="heroDate">TODAY</span>
+              <span class="badge amber" id="heroStatusBadge">DUE TODAY</span>
+            </div>
+            <div class="hero-dose-row">
+              <div>
+                <div class="hero-dose"><span id="heroDoseNum">0.50</span><small> mg</small></div>
+                <div class="hero-dose-sub" id="heroDoseSub">Configured daily dose · Scheduled</div>
+              </div>
+              <div class="ring-wrap" aria-label="30-day adherence ring">
+                <svg viewBox="0 0 84 84" width="84" height="84">
+                  <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="8"/>
+                  <circle id="heroAdhRing" cx="42" cy="42" r="34" fill="none" stroke="#8df0dc" stroke-width="8" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="0" transform="rotate(-90 42 42)"/>
+                </svg>
+                <div class="ring-center"><strong id="heroAdhPct">0%</strong><span>30d</span></div>
+              </div>
+            </div>
+            <div class="dow-strip-hero" id="heroDowStrip"></div>
+            <div class="hero-actions">
+              <button type="button" class="btn-white" id="btnHeroGuided">▶ Start Guided Injection</button>
+              <button type="button" class="btn-glass" id="btnHeroQuickLog">+ Quick Log</button>
+            </div>
+          </div>
+
+          <!-- Right KPI Grid -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Current Streak</div>
+              <div class="kpi-value green" id="kpiStreak">0d</div>
+              <div class="kpi-meta" id="kpiBestStreak">Best: 0d</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Cartridge Left</div>
+              <div class="kpi-value teal" id="kpiCartRem">12.0 mg</div>
+              <div class="kpi-meta" id="kpiCartDays">28d in-use left</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Avg Comfort</div>
+              <div class="kpi-value amber" id="kpiComfort">—</div>
+              <div class="kpi-meta" id="kpiLastSkin">Skin: All clear</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Next Clinic Visit</div>
+              <div class="kpi-value" id="kpiClinicDays">—</div>
+              <div class="kpi-meta" id="kpiClinicDate">Tap Growth to set</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Widgets -->
+        <div class="dash-mid-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3>7-Day Adherence</h3>
+              <span class="pill teal" id="dashWeekSummary">0 / 7</span>
+            </div>
+            <div class="chart-box" id="dashWeekChart"></div>
+          </div>
+
+          <div class="card clickable-card" id="cardDashNextSite">
+            <div class="card-head">
+              <h3>Suggested Next Site</h3>
+              <span class="pill teal">AUTO-ROTATE</span>
+            </div>
+            <div class="next-site-hero">
+              <div class="site-dot-large">◎</div>
+              <div>
+                <div class="next-site-name" id="dashNextSiteName">Left Abdomen</div>
+                <div class="muted" id="dashNextSiteMeta">Never used yet</div>
+              </div>
+            </div>
+            <div class="queue-preview" id="dashQueuePreview"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Active Cartridge</h3>
+              <span class="pill teal" id="dashCartPill">12 mg</span>
+            </div>
+            <div class="cart-mini-row">
+              <div class="cart-tube-v"><div class="cart-tube-fill-v" id="dashCartFillV" style="height:80%"></div></div>
+              <div class="cart-mini-info">
+                <div class="big-stat" id="dashCartMg">12.00 mg</div>
+                <div class="muted" id="dashCartDoses">~24 doses remaining</div>
+                <div class="muted" id="dashCartRefill">Refill est: —</div>
+                <div class="room-temp-pill" id="dashRtPill">Room temp: 0.0 / 7.0d</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Supplies + Recent Activity -->
+        <div class="dash-bot-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3>Recent Injections</h3>
+              <button type="button" class="text-btn" data-jump="history">View all →</button>
+            </div>
+            <div id="dashRecentList" class="row-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Supplies &amp; Quick Tools</h3>
+              <button type="button" class="text-btn" data-jump="cartridge">Manage →</button>
+            </div>
+            <div class="supply-mini-grid">
+              <div class="sup-mini"><strong id="dashSupNeedles">28</strong><span>Needles</span></div>
+              <div class="sup-mini"><strong id="dashSupSwabs">30</strong><span>Swabs</span></div>
+              <div class="sup-mini"><strong id="dashSupCarts">2</strong><span>Spares</span></div>
+            </div>
+            <div class="quick-tools">
+              <button type="button" class="tool-chip" data-jump="travel">✈ Travel Calculator</button>
+              <button type="button" class="tool-chip" data-jump="growth">📏 Growth Chart</button>
+              <button type="button" class="tool-chip" id="btnDashPrint">🖨 Clinic Report</button>
+              <button type="button" class="tool-chip" id="btnDashCsv">↓ Export CSV</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: LOG DOSE -->
+      <section class="view" id="view-log">
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3 id="logFormTitle">Record Injection</h3>
+              <button type="button" class="text-btn" id="btnResetLogForm" hidden>Cancel Edit</button>
+            </div>
+            <form id="mainLogForm" class="form-stack">
+              <input type="hidden" id="editLogId" />
+              <div class="form-row-2">
+                <label class="field"><span>Date</span><input type="date" id="fDate" required /></label>
+                <label class="field"><span>Time</span><input type="time" id="fTime" required /></label>
+              </div>
+              <div class="form-row-2">
+                <label class="field"><span>Injection Site</span><select id="fSite"></select></label>
+                <label class="field"><span>Dose (mg)</span><input type="number" id="fDose" step="0.01" min="0.01" max="20" required /></label>
+              </div>
+
+              <div class="field">
+                <span>Comfort Rating (1 = painful · 5 = painless)</span>
+                <div class="rating-pills" id="fComfortRow">
+                  <button type="button" data-r="1">1</button>
+                  <button type="button" data-r="2">2</button>
+                  <button type="button" data-r="3">3</button>
+                  <button type="button" data-r="4">4</button>
+                  <button type="button" data-r="5" class="active">5</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <span>Skin Check (after / before)</span>
+                <div class="chip-select" id="fSkinRow">
+                  <button type="button" data-skin="clear" class="active">Clear</button>
+                  <button type="button" data-skin="redness">Mild Redness</button>
+                  <button type="button" data-skin="bruise">Bruising</button>
+                  <button type="button" data-skin="sore">Sore</button>
+                  <button type="button" data-skin="lump">Lump</button>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <label class="toggle-line"><input type="checkbox" id="fNeedle" checked /><span>New sterile needle attached</span></label>
+                <label class="toggle-line"><input type="checkbox" id="fSwab" checked /><span>Skin cleaned &amp; dried</span></label>
+              </div>
+
+              <label class="field"><span>Notes / Mood / Side Effects</span><textarea id="fNote" rows="2" placeholder="Optional note (e.g. smooth, no sting)"></textarea></label>
+
+              <button type="submit" class="btn btn-primary full" id="btnSubmitLog">Save Injection Log</button>
+            </form>
+          </div>
+
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-head"><h3>Guided 5-Step Walkthrough</h3><span class="pill green">INTERACTIVE</span></div>
+              <p class="muted">Prefer step-by-step guidance? Launch the live timer session with safety checks and auto-fill logging at the end.</p>
+              <button type="button" class="btn btn-outline full" id="btnLaunchGuidedFromLog" style="margin-top:12px;">▶ Launch Guided Injection Session</button>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Cartridge Volume Math</h3><span class="pill teal">HELPER</span></div>
+              <div class="math-grid">
+                <div class="math-box"><span class="muted">Active Cartridge</span><strong id="mathCartSize">12 mg</strong></div>
+                <div class="math-box"><span class="muted">Remaining</span><strong id="mathRem">12.00 mg</strong></div>
+                <div class="math-box"><span class="muted">Doses Left</span><strong id="mathDoses">~24</strong></div>
+                <div class="math-box"><span class="muted">Est. Run-Out</span><strong id="mathRunout">—</strong></div>
+              </div>
+              <p class="tiny-note">Arithmetic estimate only. Always verify actual remaining volume on the Easypod™ display and follow your clinician's prescribed dose.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Recommended Rotation Tip</h3></div>
+              <p class="muted" id="logSiteTipText">Pick a site to view clinical rotation tip.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SITE MAP -->
+      <section class="view" id="view-sites">
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="segmented">
+              <button type="button" class="seg-btn active" id="btnMapFront">Front View</button>
+              <button type="button" class="seg-btn" id="btnMapBack">Back View</button>
+            </div>
+            <div class="svg-center">
+              <svg id="siteMapSvg" viewBox="0 0 280 340" width="280" height="340" aria-label="Interactive subcutaneous site rotation map"></svg>
+            </div>
+            <div class="legend-row">
+              <span><i class="dot dot-next"></i>Next</span>
+              <span><i class="dot dot-ready"></i>Ready (3+d)</span>
+              <span><i class="dot dot-recent"></i>Recent (&lt;3d)</span>
+              <span><i class="dot dot-avoid"></i>Skin Alert</span>
+            </div>
+          </div>
+
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-head">
+                <h3 id="selSiteTitle">Left Abdomen</h3>
+                <span class="pill teal" id="selSiteBadge">NEXT</span>
+              </div>
+              <p class="muted" id="selSiteMeta" style="margin:6px 0;"></p>
+              <p class="muted" id="selSiteTip" style="margin:0 0 12px;"></p>
+              <button type="button" class="btn btn-primary full" id="btnLogFromMap">Log Injection at This Site</button>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Smart 8-Site Rotation Queue</h3><span class="muted">Skips flagged skin</span></div>
+              <div id="siteQueueList" class="queue-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Comfort Average by Site</h3></div>
+              <div id="siteComfortChart"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: HISTORY & CHARTS -->
+      <section class="view" id="view-history">
+        <div class="kpi-row-4">
+          <div class="kpi-card"><div class="kpi-label">Total Logged</div><div class="kpi-value" id="hTotal">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">30-Day Rate</div><div class="kpi-value teal" id="hRate30">0%</div></div>
+          <div class="kpi-card"><div class="kpi-label">Total Dose Given</div><div class="kpi-value green" id="hTotalMg">0 mg</div></div>
+          <div class="kpi-card"><div class="kpi-label">Avg Comfort</div><div class="kpi-value amber" id="hAvgComfort">—</div></div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="card-head"><h3>14-Day Dose &amp; Comfort Trend</h3><span class="muted">Visual adherence history</span></div>
+          <div id="histTrendChart"></div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="segmented sm">
+            <button type="button" class="seg-btn active" id="btnHistList">List</button>
+            <button type="button" class="seg-btn" id="btnHistCal">Calendar</button>
+          </div>
+          <input type="search" id="hSearch" class="input-inline" placeholder="Search notes or site..." />
+          <select id="hFilterSite" class="input-inline"><option value="">All sites</option></select>
+          <select id="hFilterSkin" class="input-inline">
+            <option value="">All skin checks</option>
+            <option value="clear">Clear</option>
+            <option value="issues">Has reaction</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" id="btnHistCsv">Export CSV</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnHistPrint">Print Report</button>
+        </div>
+
+        <div id="histListWrap" class="row-list"></div>
+
+        <div id="histCalWrap" class="card" hidden>
+          <div class="card-head">
+            <button type="button" class="btn btn-outline btn-sm" id="btnCalPrev">← Prev</button>
+            <h3 id="calTitle">December 2026</h3>
+            <button type="button" class="btn btn-outline btn-sm" id="btnCalNext">Next →</button>
+          </div>
+          <div class="cal-dow"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div class="cal-grid" id="calGrid"></div>
+          <p class="tiny-note" style="text-align:center;margin-top:10px;">Tap any day to log or review an injection on that date.</p>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CARTRIDGE & STOCK -->
+      <section class="view" id="view-cartridge">
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3>Active Saizen® Cartridge</h3>
+              <span class="pill teal" id="csCartBadge">12 mg</span>
+            </div>
+            <div class="cart-detail-flex">
+              <div class="cart-tube-lg">
+                <div class="cart-tube-fill-lg" id="csTubeFill" style="height:80%"></div>
+                <span class="cart-tube-pct" id="csTubePct">80%</span>
+              </div>
+              <div class="cart-detail-meta">
+                <div class="big-stat" id="csRemText">12.00 mg left</div>
+                <div class="muted" id="csDosesText">~24 doses remaining</div>
+                <div class="muted" id="csExpiryText">28-day expiry: —</div>
+                <div class="muted" id="csRunoutText">Est. empty: —</div>
+                <button type="button" class="btn btn-primary btn-sm" id="btnStartNewCart" style="margin-top:10px;">Insert New Cartridge</button>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="form-row-2">
+              <label class="field"><span>Batch / Lot Number</span><input type="text" id="csBatch" placeholder="e.g. SZ-2026-418" /></label>
+              <label class="field"><span>Cartridge Printed Expiry</span><input type="date" id="csPrintedExp" /></label>
+            </div>
+            <label class="field"><span>Strength</span>
+              <select id="csSize">
+                <option value="6">6 mg Saizen® cartridge</option>
+                <option value="12">12 mg Saizen® cartridge</option>
+                <option value="20">20 mg Saizen® cartridge</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="stack-col">
+            <!-- Live Room-Temp Stopwatch -->
+            <div class="card">
+              <div class="card-head">
+                <h3>Room-Temp Exposure Timer (≤25°C)</h3>
+                <span class="pill amber" id="rtStatusPill">IN FRIDGE</span>
+              </div>
+              <div class="rt-display">
+                <div class="rt-clock" id="rtClock">0d 00h 00m 00s</div>
+                <div class="muted">Cumulative out-of-fridge limit: <strong>7 days (168h)</strong></div>
+                <div class="progress-track"><div class="progress-fill" id="rtBar" style="width:0%"></div></div>
+              </div>
+              <div class="btn-row" style="margin-top:12px;">
+                <button type="button" class="btn btn-primary" id="btnToggleFridge">Take Out of Fridge</button>
+                <button type="button" class="btn btn-outline" id="btnAddRtDay">+1 Day</button>
+                <button type="button" class="btn btn-outline" id="btnResetRt">Reset</button>
+              </div>
+            </div>
+
+            <!-- Supplies Inventory -->
+            <div class="card">
+              <div class="card-head"><h3>Supplies Inventory</h3><button type="button" class="text-btn" id="btnRestock30">+ Monthly Pack</button></div>
+              <div class="supply-row">
+                <div><strong>Sterile Needles</strong><div class="tiny-note">Auto-deducted on log · Low &lt; 7</div></div>
+                <div class="stepper"><button type="button" data-sup="needles" data-d="-1">−</button><span id="invNeedles">28</span><button type="button" data-sup="needles" data-d="1">+</button></div>
+              </div>
+              <div class="supply-row">
+                <div><strong>Alcohol Swabs</strong><div class="tiny-note">Auto-deducted on log</div></div>
+                <div class="stepper"><button type="button" data-sup="swabs" data-d="-1">−</button><span id="invSwabs">30</span><button type="button" data-sup="swabs" data-d="1">+</button></div>
+              </div>
+              <div class="supply-row">
+                <div><strong>Spare Cartridges (2–8°C)</strong><div class="tiny-note">Unopened in fridge</div></div>
+                <div class="stepper"><button type="button" data-sup="cartridges" data-d="-1">−</button><span id="invCarts">2</span><button type="button" data-sup="cartridges" data-d="1">+</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: GROWTH & CLINIC -->
+      <section class="view" id="view-growth">
+        <div class="two-col-grid">
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-head">
+                <h3>Height &amp; Weight Tracker</h3>
+                <button type="button" class="btn btn-primary btn-sm" id="btnAddGrowthModal">+ Add Entry</button>
+              </div>
+              <div class="kpi-row-3">
+                <div class="mini-kpi"><span class="muted">Height</span><strong id="gLastH">—</strong></div>
+                <div class="mini-kpi"><span class="muted">Weight</span><strong id="gLastW">—</strong></div>
+                <div class="mini-kpi"><span class="muted">Velocity</span><strong class="teal" id="gVelocity">—</strong></div>
+              </div>
+              <div class="chart-box" style="margin-top:12px;">
+                <svg id="gSvg" viewBox="0 0 420 180" width="100%" height="180"></svg>
+              </div>
+              <div class="row-list" id="gList" style="margin-top:12px;"></div>
+            </div>
+          </div>
+
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-head"><h3>Upcoming Clinic Visit</h3><span class="pill teal" id="clinicCountdownBadge">Set Date</span></div>
+              <div class="form-row-2">
+                <label class="field"><span>Appointment Date</span><input type="date" id="clinicDate" /></label>
+                <label class="field"><span>Doctor / Clinic</span><input type="text" id="clinicDoctor" placeholder="e.g. Dr. Nair, Endo" /></label>
+              </div>
+              <label class="field"><span>Visit Notes</span><textarea id="clinicNotes" rows="2" placeholder="Lab orders, dose review notes..."></textarea></label>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Questions for Doctor</h3></div>
+              <div class="inline-add">
+                <input type="text" id="newQuestionInput" class="input-inline full" placeholder="e.g. Should we update comfort depth?" />
+                <button type="button" class="btn btn-primary btn-sm" id="btnAddQuestion">Add</button>
+              </div>
+              <div id="questionsList" class="row-list" style="margin-top:10px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: TRAVEL & REMINDERS -->
+      <section class="view" id="view-travel">
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-head"><h3>Travel Packing Calculator</h3><span class="pill teal">PLANNER</span></div>
+            <div class="form-row-2">
+              <label class="field"><span>Departure</span><input type="date" id="trStart" /></label>
+              <label class="field"><span>Return</span><input type="date" id="trEnd" /></label>
+            </div>
+            <label class="field"><span>Extra Buffer Days</span><input type="number" id="trBuffer" min="0" max="10" value="2" /></label>
+            <div class="travel-summary" id="travelSummary"></div>
+            <div class="divider"></div>
+            <h4 class="sub-head">Packing Checklist</h4>
+            <div id="travelChecklist" class="check-list"></div>
+          </div>
+
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-head"><h3>Daily Reminder &amp; Countdown</h3><span class="pill green" id="remStatePill">ACTIVE</span></div>
+              <div class="next-dose-box">
+                <span class="muted">NEXT REMINDER IN</span>
+                <div class="next-dose-clock" id="remBigClock">--:--:--</div>
+              </div>
+              <div class="form-row-2" style="margin-top:12px;">
+                <label class="field"><span>Reminder Time</span><input type="time" id="remTime" value="20:00" /></label>
+                <label class="field"><span>Notifications</span>
+                  <button type="button" class="btn btn-outline full" id="btnToggleNotif">Enable Alerts</button>
+                </label>
+              </div>
+              <div class="field">
+                <span>Scheduled Injection Days</span>
+                <div class="dow-pills" id="trDowPills"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Easypod™ Storage Reference</h3></div>
+              <ul class="clean-bullets">
+                <li><strong>Unused cartridges:</strong> Store refrigerated at 2°C–8°C. Do not freeze.</li>
+                <li><strong>In-use cartridge:</strong> Discard 28 days after first use.</li>
+                <li><strong>Room temperature (≤25°C):</strong> Up to 7 cumulative days within that 28-day window.</li>
+                <li><strong>Air travel:</strong> Always pack Easypod™ &amp; cartridges in carry-on luggage with prescription letter.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 8: SETTINGS & APK -->
+      <section class="view" id="view-settings">
+        <div class="two-col-grid">
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-head"><h3>Regimen &amp; Preferences</h3></div>
+              <div class="form-row-2">
+                <label class="field"><span>Daily Dose (mg)</span><input type="number" id="sDose" step="0.05" min="0.01" max="20" /></label>
+                <label class="field"><span>Measurement Units</span>
+                  <select id="sUnits">
+                    <option value="metric">Metric (cm, kg)</option>
+                    <option value="imperial">Imperial (ft/in, lb)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row-2">
+                <label class="field"><span>Device Inj. Speed Note</span>
+                  <select id="sInjSpeed"><option>Slow</option><option>Medium</option><option>Fast</option></select>
+                </label>
+                <label class="field"><span>Needle Depth Note</span><input type="text" id="sDepth" placeholder="e.g. 6 mm" /></label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Profiles (Multi-Patient)</h3></div>
+              <div class="inline-add">
+                <input type="text" id="sNewProfile" class="input-inline full" placeholder="Add child / profile name..." />
+                <button type="button" class="btn btn-primary btn-sm" id="btnAddProfile">Add</button>
+              </div>
+              <div id="profilesList" class="row-list" style="margin-top:10px;"></div>
+            </div>
+          </div>
+
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-head"><h3>Backup, Restore &amp; Data</h3></div>
+              <p class="muted">Everything is stored locally on your device — no login, no server tracking. Move data across devices via JSON backup.</p>
+              <div class="btn-row" style="margin-top:12px;">
+                <button type="button" class="btn btn-outline" id="btnExportJson">Export JSON Backup</button>
+                <label class="btn btn-outline" for="inputImportJson">Import JSON</label>
+                <input type="file" id="inputImportJson" accept=".json,application/json" hidden />
+                <button type="button" class="btn btn-outline" id="btnLoadDemo">Load Demo Data</button>
+                <button type="button" class="btn btn-danger" id="btnWipeAll">Reset Everything</button>
+              </div>
+            </div>
+
+            <div class="card download-highlight">
+              <div class="dl-head">
+                <img src="icon.png" alt="" class="dl-logo" />
+                <div>
+                  <h3>Install on Every Device</h3>
+                  <p class="muted">Works on Android, iPhone/iPad, Windows, Mac &amp; Linux.</p>
+                </div>
+              </div>
+              <div class="btn-row" style="margin-top:12px;">
+                <a href="downloads/EasypodCompanion-debug.apk" download class="btn btn-primary">Download Android APK (v1.2.0)</a>
+              </div>
+              <p class="tiny-note" style="margin-top:10px;">iPhone/iPad: Safari → Share → <strong>Add to Home Screen</strong> · Desktop: Chrome/Edge → <strong>Install App</strong></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        Easypod Companion · Independent offline tracker (does not connect to, configure, or control the Merck Easypod™ device). Easypod™ &amp; Saizen® are trademarks of Merck KGaA / EMD Serono.
+      </footer>
+    </div>
+  </div>
+
+  <!-- Mobile Fixed Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button type="button" class="mnav-item active" data-view="dashboard"><span>⊞</span>Home</button>
+    <button type="button" class="mnav-item" data-view="sites"><span>◎</span>Sites</button>
+    <button type="button" class="mnav-item mnav-add" data-view="log"><span>+</span>Log</button>
+    <button type="button" class="mnav-item" data-view="history"><span>◷</span>History</button>
+    <button type="button" class="mnav-item" data-view="cartridge"><span>⌸</span>Stock</button>
+  </nav>
+
+  <!-- Guided Injection Session Modal -->
+  <div class="modal-backdrop" id="guidedModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="guidedTitle">
+      <div class="modal-head">
+        <h3 id="guidedTitle">Guided Injection Session</h3>
+        <button type="button" class="modal-close" id="btnCloseGuided">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="step-dots" id="guidedDots"></div>
+        <div class="guided-card">
+          <div class="pill teal" id="guidedStepTag">Step 1 of 5</div>
+          <h4 id="guidedStepTitle">Wash Hands Thoroughly</h4>
+          <p class="muted" id="guidedStepDesc"></p>
+          <div class="guided-timer" id="guidedTimer">00:15</div>
+          <div class="btn-row center">
+            <button type="button" class="btn btn-outline btn-sm" id="btnGuidedTimerToggle">Start Timer</button>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" id="btnGuidedPrev">← Back</button>
+          <button type="button" class="btn btn-primary" id="btnGuidedNext">Next Step →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Growth Entry Modal -->
+  <div class="modal-backdrop" id="growthModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>Add Growth Measurement</h3>
+        <button type="button" class="modal-close" id="btnCloseGrowth">×</button>
+      </div>
+      <form id="growthForm" class="modal-body">
+        <label class="field"><span>Date</span><input type="date" id="gmDate" required /></label>
+        <div class="form-row-2">
+          <label class="field"><span>Height (cm)</span><input type="number" id="gmHeight" step="0.1" min="30" max="230" required /></label>
+          <label class="field"><span>Weight (kg)</span><input type="number" id="gmWeight" step="0.1" min="5" max="200" /></label>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" id="btnCancelGrowth">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

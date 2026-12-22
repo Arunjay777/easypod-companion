@@ -32,12 +32,17 @@ echo "==> 1/6 Compiling resources with aapt2..."
 "$AAPT2" compile --dir "$PROJECT_DIR/res" -o "$OUT_DIR/res.zip"
 
 echo "==> 2/6 Linking resources & generating R.java..."
+ASSETS_FLAG=""
+if [ -d "$PROJECT_DIR/assets" ]; then
+  ASSETS_FLAG="-A $PROJECT_DIR/assets"
+fi
 "$AAPT2" link \
   -o "$APK_UNALIGNED" \
   -I "$PLATFORM_JAR" \
   --manifest "$PROJECT_DIR/AndroidManifest.xml" \
   --java "$GEN_DIR" \
   --auto-add-overlay \
+  $ASSETS_FLAG \
   "$OUT_DIR/res.zip"
 
 echo "==> 3/6 Compiling Java sources..."
