@@ -1,11 +1,13 @@
-const CACHE_NAME = "easypod-companion-v4";
+const CACHE_NAME = "easypod-companion-v5";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./extras.css",
+  "./auth.css",
   "./app.js",
   "./extras.js",
+  "./auth.js",
   "./icon.png",
   "./manifest.json"
 ];

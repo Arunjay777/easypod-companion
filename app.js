@@ -274,6 +274,7 @@
       ar: ["AR Device Trainer", "Interactive 3D model, live camera AR & quiz"],
       rewards: ["Rewards & Streaks", "XP, badges, sticker chart & encouragement"],
       psp: ["Nurse / PSP Hub", "Onboarding, telehealth log & MARS survey"],
+      admin: ["Admin Console", "Manage users, roles, audit logs & analytics"],
       settings: ["Settings & APK", "Profiles, backup & device installs"]
     };
     $("pageTitle").textContent = meta[next][0];
