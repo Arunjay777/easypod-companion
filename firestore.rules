@@ -1,0 +1,236 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures
+// for the Easypod Companion app (Standard Firestore Native mode,
+// Firebase Auth Email/Password):
+//
+// Collection: users
+// Document ID: {uid} (matches Firebase Auth request.auth.uid)
+// Fields:
+//   - name: string (required, 1..100 chars) - display name
+//   - email: string (required, 3..150 chars, valid email, immutable) - account email (PII)
+//   - role: string (required, 'user' | 'admin', immutable for self) - access role
+//   - status: string (required, 'active' | 'suspended', immutable for self) - account status
+//   - createdAt: number (required, positive epoch ms, immutable) - creation timestamp
+//   - lastLogin: number (required, positive epoch ms) - last sign-in timestamp
+//
+// Collection: user_data
+// Document ID: {uid} (matches Firebase Auth request.auth.uid)
+// Fields:
+//   - updatedAt: number (required, positive epoch ms) - last sync timestamp
+//   - payload: map (required, max 50 top-level keys) - private health tracking payload
+//              (profiles, injection logs, growth records, supplies)
+//   Note: Strictly owner-only for patient health privacy; admins have NO access.
+//
+// Collection: mars_surveys
+// Document ID: {surveyId} (auto-generated via collection.add())
+// Fields:
+//   - ts: number (required, positive epoch ms) - survey submission timestamp
+//   - syncedAt: number (required, positive epoch ms) - cloud sync timestamp
+//   - role: string (required, 1..60 chars) - respondent role label
+//   - scores: map (required, exactly 5 keys: engagement, functionality, aesthetics,
+//             information, subjective; each an int from 1..5) - MARS domain ratings
+//   - feedback: string (required, 0..1000 chars) - qualitative usability feedback
+//   Note: Append-only from clients; readable/listable only by admins.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the path-scoped document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated user holds an admin custom claim
+    function hasAdminClaim() {
+      return isAuthenticated() &&
+             request.auth.token.get('role', null) == 'admin';
+    }
+
+    // Check if the authenticated user has an active admin document in Firestore
+    function isActiveAdminDoc() {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', null) == 'admin' &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('status', null) == 'active';
+    }
+
+    // Verify admin authority from trusted custom claim OR active admin Firestore profile
+    function isAdmin() {
+      return hasAdminClaim() || isActiveAdminDoc();
+    }
+
+    // Prevent suspended accounts from creating write operations such as surveys
+    function isNotSuspended() {
+      return isAuthenticated() &&
+             (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('status', null) == 'active');
+    }
+
+    // Validate required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Enforce strict schema (no unexpected extraneous fields)
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Ensure specified immutable fields are unchanged on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate email format and length bounds
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() >= 3 &&
+             email.size() <= 150 &&
+             email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    // Ensure email matches the Auth token email when the claim is present
+    function matchesAuthTokenEmail(email) {
+      return !('email' in request.auth.token) ||
+             (request.auth.token.email is string &&
+              email.lower() == request.auth.token.email.lower());
+    }
+
+    // Validate positive epoch-millisecond numbers (bounded against negative/overflow values)
+    function isValidEpochMs(val) {
+      return val is number && val > 0 && val <= 9999999999999;
+    }
+
+    // Validate an individual MARS Likert rating (integer 1 through 5)
+    function isValidMarsRating(val) {
+      return val is int && val >= 1 && val <= 5;
+    }
+
+    // ===============================================================
+    // Domain Validators (invoked on both create and update)
+    // ===============================================================
+
+    function isValidUser(data) {
+      let allowedFields = ['name', 'email', 'role', 'status', 'createdAt', 'lastLogin'];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(allowedFields) &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 100 &&
+             isValidEmail(data.email) &&
+             data.role in ['user', 'admin'] &&
+             data.status in ['active', 'suspended'] &&
+             isValidEpochMs(data.createdAt) &&
+             isValidEpochMs(data.lastLogin);
+    }
+
+    function isValidUserData(data) {
+      let allowedFields = ['updatedAt', 'payload'];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(allowedFields) &&
+             isValidEpochMs(data.updatedAt) &&
+             data.payload is map &&
+             data.payload.size() <= 50;
+    }
+
+    function isValidMarsScores(scores) {
+      let scoreKeys = ['engagement', 'functionality', 'aesthetics', 'information', 'subjective'];
+      return scores is map &&
+             scores.keys().hasOnly(scoreKeys) &&
+             scores.keys().hasAll(scoreKeys) &&
+             isValidMarsRating(scores.engagement) &&
+             isValidMarsRating(scores.functionality) &&
+             isValidMarsRating(scores.aesthetics) &&
+             isValidMarsRating(scores.information) &&
+             isValidMarsRating(scores.subjective);
+    }
+
+    function isValidMarsSurvey(data) {
+      let allowedFields = ['ts', 'syncedAt', 'role', 'scores', 'feedback'];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(allowedFields) &&
+             isValidEpochMs(data.ts) &&
+             isValidEpochMs(data.syncedAt) &&
+             data.role is string &&
+             data.role.size() >= 1 &&
+             data.role.size() <= 60 &&
+             isValidMarsScores(data.scores) &&
+             data.feedback is string &&
+             data.feedback.size() <= 1000;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // User accounts & profiles (contains PII: email)
+    match /users/{uid} {
+      // Owner may read their own document; verified active admins may read/list all users
+      allow read: if isOwner(uid) || isAdmin();
+
+      // Self-registration only: user must create their own doc as an active non-admin user
+      allow create: if isOwner(uid) &&
+                       isValidUser(request.resource.data) &&
+                       request.resource.data.role == 'user' &&
+                       request.resource.data.status == 'active' &&
+                       matchesAuthTokenEmail(request.resource.data.email);
+
+      // Update:
+      //  - Active owners may update ONLY their own name and lastLogin
+      //  - Verified active admins may update role, status, name, and lastLogin on OTHER users
+      allow update: if isValidUser(request.resource.data) && (
+        (
+          isOwner(uid) &&
+          resource.data.status == 'active' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'lastLogin']) &&
+          areImmutableFieldsUnchanged(['role', 'status', 'email', 'createdAt'])
+        ) || (
+          isAdmin() &&
+          request.auth.uid != uid &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'status', 'name', 'lastLogin']) &&
+          areImmutableFieldsUnchanged(['email', 'createdAt'])
+        )
+      );
+
+      // Only verified active admins may delete OTHER user documents (prevents self-deletion)
+      allow delete: if isAdmin() && request.auth.uid != uid;
+    }
+
+    // Private synced patient health tracking payload (strictly owner-only, no admin access)
+    match /user_data/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUserData(request.resource.data);
+      allow update: if isOwner(uid) && isValidUserData(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // MARS-adapted usability survey evaluations (append-only from clients; admin read/list only)
+    match /mars_surveys/{surveyId} {
+      allow read: if isAdmin();
+      allow create: if isNotSuspended() && isValidMarsSurvey(request.resource.data);
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Default catch-all deny for all other paths and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

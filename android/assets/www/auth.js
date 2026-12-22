@@ -411,9 +411,23 @@
     $("btnTogglePw").textContent = show ? "Hide" : "Show";
   });
 
-  $("btnQuickDemoLogin").addEventListener("click", () => {
-    if (selectedRole === "admin") loginWith("admin@easypod.local", "Admin@123", true);
-    else loginWith("user@easypod.local", "User@123", true);
+  $("btnQuickDemoLogin").addEventListener("click", async () => {
+    const isAdm = selectedRole === "admin";
+    const demoEmail = isAdm ? "admin@easypod.local" : "user@easypod.local";
+    const demoPass = isAdm ? "Admin@123" : "User@123";
+    const local = users.find((u) => u.email.toLowerCase() === demoEmail && u.status === "active");
+    if (local) {
+      local.lastLogin = Date.now();
+      saveJson(USERS_KEY, users);
+      currentSession = { userId: local.id, email: local.email, role: local.role, loginAt: Date.now(), demo: true };
+      saveJson(SESSION_KEY, currentSession);
+      addAudit(local.email, `Demo quick sign-in (${local.role})`);
+      applySession();
+      showToast(`Signed in as ${local.name}`);
+      if (local.role === "admin") $("navAdminItem").click();
+      return;
+    }
+    await loginWith(demoEmail, demoPass, true);
   });
 
   $("authForm").addEventListener("submit", async (e) => {

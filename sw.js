@@ -1,14 +1,14 @@
-const CACHE_NAME = "easypod-companion-v6";
+const CACHE_NAME = "easypod-companion-v7";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=2.2.0",
-  "./extras.css?v=2.2.0",
-  "./auth.css?v=2.2.0",
-  "./firebase-service.js?v=2.2.0",
-  "./app.js?v=2.2.0",
-  "./extras.js?v=2.2.0",
-  "./auth.js?v=2.2.0",
+  "./styles.css?v=2.3.0",
+  "./extras.css?v=2.3.0",
+  "./auth.css?v=2.3.0",
+  "./firebase-service.js?v=2.3.0",
+  "./app.js?v=2.3.0",
+  "./extras.js?v=2.3.0",
+  "./auth.js?v=2.3.0",
   "./icon.png",
   "./manifest.json"
 ];

@@ -1,4 +1,12 @@
-// Real Firebase Auth + Cloud Firestore service (optional runtime config, zero errors when unconfigured)
+// Real Firebase Auth + Cloud Firestore service connected to easypod-companion-ar-777
+window.EASYPOD_FIREBASE_CONFIG = {
+  projectId: "easypod-companion-ar-777",
+  appId: "1:500949352648:web:78214ab3b69453b38b65fd",
+  storageBucket: "easypod-companion-ar-777.firebasestorage.app",
+  apiKey: "AIzaSyAmuFlS5REQKJ7Srvddv9V6hatZ1Q8787o",
+  authDomain: "easypod-companion-ar-777.firebaseapp.com",
+  messagingSenderId: "500949352648"
+};
 (() => {
   const FB_CFG_KEY = "easypod_firebase_config_v1";
   let fbApp = null;
