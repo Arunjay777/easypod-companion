@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Easypod Companion</string>
+    <string name="disclaimer_short">Companion log only — does not connect to or control the Easypod™ device.</string>
+    <string name="disclaimer_full">Easypod Companion is an independent tracking tool designed to help patients and caregivers record injection logs, rotate subcutaneous sites, and track cartridge shelf life.\n\nIt does NOT connect to, configure, or control the Merck Easypod™ auto-injector, and it does NOT provide medical advice or determine doses. Always follow the instructions from your prescribing healthcare provider and the official device manual.</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_sites">Sites</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+</resources>

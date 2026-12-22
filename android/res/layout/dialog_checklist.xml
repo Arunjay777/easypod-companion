@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="18dp"
+    android:paddingEnd="18dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="6dp">
+
+    <TextView
+        android:id="@+id/tvChecklistProgress"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="0 of 5 steps checked"
+        android:textColor="@color/primary"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:background="@drawable/bg_pill_teal"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:layout_marginBottom="10dp" />
+
+    <CheckBox
+        android:id="@+id/chkStep1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Wash hands thoroughly with soap &amp; water"
+        android:textColor="@color/ink_primary"
+        android:textSize="14sp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp" />
+
+    <CheckBox
+        android:id="@+id/chkStep2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Attach a new sterile needle (check shield intact)"
+        android:textColor="@color/ink_primary"
+        android:textSize="14sp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp" />
+
+    <CheckBox
+        android:id="@+id/chkStep3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Clean chosen site &amp; allow skin to dry completely"
+        android:textColor="@color/ink_primary"
+        android:textSize="14sp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp" />
+
+    <CheckBox
+        android:id="@+id/chkStep4"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Hold Easypod™ skin sensor flat against the site"
+        android:textColor="@color/ink_primary"
+        android:textSize="14sp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp" />
+
+    <CheckBox
+        android:id="@+id/chkStep5"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Remove needle &amp; dispose safely in sharps container"
+        android:textColor="@color/ink_primary"
+        android:textSize="14sp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Always follow the official Easypod™ user manual and your clinician's guidance."
+        android:textColor="@color/ink_muted"
+        android:textSize="11sp"
+        android:layout_marginTop="10dp" />
+</LinearLayout>

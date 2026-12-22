@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Easypod Companion — Universal Web App (PWA) &amp; Android APK</title>
+  <meta name="description" content="Cross-platform companion tracker for Easypod™ auto-injector users: site rotation map, cartridge shelf-life, growth charts, supply counter, multi-profile support, CSV export &amp; Android APK." />
+  <meta name="theme-color" content="#0a6c74" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Easypod" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <img src="icon.png" alt="Easypod Companion" class="brand-icon" />
+        <span class="brand-text">Easypod <strong>Companion</strong></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main">
+        <a href="#tracker">Live App</a>
+        <a href="#features">Features</a>
+        <a href="#platforms">Compatibility</a>
+        <a href="#download" class="nav-cta">Download APK</a>
+      </nav>
+
+      <div class="header-tools">
+        <button type="button" class="icon-btn" id="btnThemeToggle" title="Toggle light/dark mode" aria-label="Toggle theme">◐</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnInstallPwa" hidden>Install App</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">Universal App · Android · iPhone · Windows · Mac</div>
+          <h1>Every Easypod™ feature you need, on every device.</h1>
+          <p class="hero-lead">
+            Log doses (with backdating &amp; comfort rating), rotate 8 injection sites on an interactive body map, monitor 28-day cartridge expiry, track height/weight growth charts, manage needles &amp; swabs, support multiple profiles, and export clinician-ready reports.
+          </p>
+
+          <div class="hero-actions">
+            <a href="downloads/EasypodCompanion-debug.apk" download class="btn btn-primary">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>
+              Download Android APK
+            </a>
+            <a href="#tracker" class="btn btn-outline">Open Full Web App</a>
+          </div>
+
+          <div class="hero-pills">
+            <span>Works offline (PWA)</span>
+            <span>Multi-profile ready</span>
+            <span>100% local &amp; private</span>
+            <span>Zero ads or login</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="phone-frame" aria-label="Live synced mobile preview">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="mock-header">
+                <div>
+                  <div class="mock-title" id="mockProfileName">Easypod Companion</div>
+                  <div class="mock-sub" id="mockDateLabel">Today</div>
+                </div>
+                <span class="mock-streak" id="mockStreakPill">0d streak</span>
+              </div>
+              <div class="mock-body">
+                <div class="mock-hero-card">
+                  <div class="mock-row-between">
+                    <span class="mock-label">CONFIGURED DOSE</span>
+                    <span class="mock-badge" id="mockStatusBadge">DUE</span>
+                  </div>
+                  <div class="mock-dose"><span id="mockDoseVal">0.50</span> <small>mg</small></div>
+                  <div class="mock-btn-row">
+                    <span class="mock-btn-white">+ Log Dose</span>
+                    <span class="mock-btn-glass">Prep</span>
+                  </div>
+                </div>
+                <div class="mock-card">
+                  <div class="mock-kicker">NEXT ROTATION SITE</div>
+                  <div class="mock-strong" id="mockSiteVal">Left Abdomen</div>
+                  <div class="mock-muted" id="mockComfortVal">Comfort avg: —</div>
+                </div>
+                <div class="mock-card">
+                  <div class="mock-row-between">
+                    <span class="mock-kicker">ACTIVE CARTRIDGE</span>
+                    <span class="mock-chip" id="mockCartChip">12 mg</span>
+                  </div>
+                  <div class="mock-strong" id="mockCartRem">12.00 mg left</div>
+                  <div class="mock-progress"><span id="mockCartBar" style="width:100%"></span></div>
+                  <div class="mock-muted" id="mockCartDays">28d left · Room temp 0/7d</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Disclaimer -->
+    <div class="container">
+      <div class="disclaimer-banner" role="note">
+        <strong>Medical Disclaimer:</strong> Independent tracking companion only. It does <strong>not</strong> connect to, configure, or control the Merck Easypod™ auto-injector, and does not provide medical advice or determine doses. Always follow your prescribing clinician and official device manual.
+      </div>
+    </div>
+
+    <!-- Full Interactive Cross-Platform App -->
+    <section id="tracker" class="section section-tint">
+      <div class="container">
+        <div class="section-heading compact">
+          <div>
+            <div class="eyebrow">Full Working App</div>
+            <h2>Easypod Companion Workspace</h2>
+          </div>
+          <div class="profile-bar">
+            <label for="profileSelect" class="sr-only">Active Profile</label>
+            <select id="profileSelect" class="profile-select" aria-label="Switch profile"></select>
+            <button type="button" class="btn btn-outline btn-sm" id="btnToggleFullscreen" title="Expand app view">Expand</button>
+          </div>
+        </div>
+
+        <div class="app-shell" id="appShell">
+          <!-- App Header -->
+          <div class="app-topbar">
+            <div>
+              <div class="app-topbar-title" id="appHeaderTitle">Easypod Companion</div>
+              <div class="app-topbar-sub" id="appHeaderSub">Daily injection tracker</div>
+            </div>
+            <div class="app-topbar-right">
+              <span class="streak-pill" id="appProfileChip">Default</span>
+              <span class="streak-pill" id="appStreakBadge">0d streak</span>
+            </div>
+          </div>
+
+          <!-- Desktop Tab Bar -->
+          <div class="app-tabs" role="tablist" aria-label="App navigation">
+            <button class="app-tab active" role="tab" data-tab="today">Today</button>
+            <button class="app-tab" role="tab" data-tab="sites">Sites</button>
+            <button class="app-tab" role="tab" data-tab="history">History</button>
+            <button class="app-tab" role="tab" data-tab="growth">Growth &amp; Supplies</button>
+            <button class="app-tab" role="tab" data-tab="settings">Settings</button>
+          </div>
+
+          <!-- PANEL: TODAY -->
+          <div class="app-panel active" id="panel-today" role="tabpanel">
+            <div class="alert-strip" id="todayAlerts" hidden></div>
+
+            <div class="today-grid">
+              <div class="hero-card">
+                <div class="row-between">
+                  <span class="hero-card-date" id="todayDateText">TODAY</span>
+                  <span class="status-badge amber" id="todayStatusBadge">DUE TODAY</span>
+                </div>
+                <div class="hero-dose"><span id="todayDoseText">0.50</span> <small>mg</small></div>
+                <p class="hero-card-sub" id="todaySubText">Configured dose · Log after using your Easypod™</p>
+                <div class="schedule-badge-row" id="todayScheduleChip"></div>
+                <div class="hero-card-actions">
+                  <button class="btn-card-primary" id="btnOpenLogModal">+ Log Injection</button>
+                  <button class="btn-card-glass" id="btnOpenChecklistModal">Prep Checklist</button>
+                </div>
+              </div>
+
+              <div class="stack">
+                <button class="info-card clickable" id="btnJumpToNextSite" type="button">
+                  <div class="info-icon-circle">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+                  </div>
+                  <div class="info-text">
+                    <div class="card-kicker">SUGGESTED NEXT SITE</div>
+                    <div class="card-title-lg" id="suggestedSiteName">Left Abdomen</div>
+                    <div class="card-meta" id="suggestedSiteMeta">Never used yet · Open body map</div>
+                  </div>
+                  <span class="link-arrow">Map →</span>
+                </button>
+
+                <div class="info-card column">
+                  <div class="row-between">
+                    <span class="card-kicker">ACTIVE CARTRIDGE</span>
+                    <span class="pill-teal" id="cartTypePill">12 mg</span>
+                  </div>
+                  <div class="row-between align-end" style="margin-top:6px;">
+                    <div class="card-title-xl" id="cartRemText">12.00 mg left</div>
+                    <div class="card-meta-bold" id="cartDosesLeft">~24 doses</div>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="cartProgressBar" style="width:100%;"></div>
+                  </div>
+                  <div class="row-between" style="margin-top:9px;">
+                    <span class="card-meta" id="cartShelfText">28 days left in-use · Room temp: 0/7d</span>
+                    <button class="text-btn" id="btnQuickReplaceCart" type="button">Replace</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 7-Day Strip + Supplies Snapshot -->
+            <div class="today-lower-grid">
+              <div class="info-card column">
+                <div class="row-between">
+                  <span class="card-kicker">LAST 7 DAYS</span>
+                  <span class="card-meta-bold" id="weekAdherenceText">0 / 7 logged</span>
+                </div>
+                <div class="seven-days-row" id="sevenDaysRow"></div>
+              </div>
+
+              <div class="info-card column">
+                <div class="row-between">
+                  <span class="card-kicker">SUPPLIES ON HAND</span>
+                  <button class="text-btn" id="btnGoSupplies" type="button">Manage →</button>
+                </div>
+                <div class="mini-supplies-grid">
+                  <div class="mini-supply">
+                    <span class="mini-num" id="miniNeedles">28</span>
+                    <span class="mini-lbl">Needles</span>
+                  </div>
+                  <div class="mini-supply">
+                    <span class="mini-num" id="miniSwabs">30</span>
+                    <span class="mini-lbl">Swabs</span>
+                  </div>
+                  <div class="mini-supply">
+                    <span class="mini-num" id="miniCartridges">2</span>
+                    <span class="mini-lbl">Spare Cartridges</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Logs Preview -->
+            <div class="info-card column" style="margin-top:16px;">
+              <div class="row-between" style="margin-bottom:8px;">
+                <span class="card-kicker">RECENT ACTIVITY</span>
+                <button class="text-btn" id="btnGoHistory" type="button">View all →</button>
+              </div>
+              <div id="todayRecentList" class="compact-list"></div>
+            </div>
+          </div>
+
+          <!-- PANEL: SITES -->
+          <div class="app-panel" id="panel-sites" role="tabpanel">
+            <div class="sites-grid">
+              <div class="info-card column">
+                <div class="segmented" role="group" aria-label="Body view">
+                  <button type="button" class="seg-btn active" id="btnViewFront">Front View</button>
+                  <button type="button" class="seg-btn" id="btnViewBack">Back View</button>
+                </div>
+                <div class="svg-map-wrap">
+                  <svg id="bodyMapSvg" viewBox="0 0 260 320" width="260" height="320" aria-label="Injection site rotation map"></svg>
+                </div>
+                <div class="legend-row">
+                  <span><i class="dot dot-next"></i> Next</span>
+                  <span><i class="dot dot-ready"></i> Ready (3+d)</span>
+                  <span><i class="dot dot-recent"></i> Recent (&lt;3d)</span>
+                </div>
+              </div>
+
+              <div class="stack">
+                <div class="info-card column">
+                  <div class="row-between">
+                    <h3 class="card-title-lg" id="selectedSiteTitle">Left Abdomen</h3>
+                    <span class="pill-teal" id="selectedSiteBadge">RECOMMENDED</span>
+                  </div>
+                  <p class="card-meta" id="selectedSiteStats" style="margin-top:6px;">Last used: Never · Total: 0</p>
+                  <p class="card-tip" id="selectedSiteTip"></p>
+                  <button type="button" class="btn btn-primary full-width" id="btnLogSelectedSite" style="margin-top:14px;">
+                    Log Injection at This Site
+                  </button>
+                </div>
+
+                <div class="info-card column">
+                  <div class="card-kicker" style="margin-bottom:10px;">ROTATION BALANCE (ALL 8 SITES)</div>
+                  <div id="sitesOverviewList" class="sites-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL: HISTORY -->
+          <div class="app-panel" id="panel-history" role="tabpanel">
+            <div class="stats-row four">
+              <div class="stat-box">
+                <div class="stat-num" id="histTotal">0</div>
+                <div class="stat-label">Total Logs</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-num teal" id="histRate30">0%</div>
+                <div class="stat-label">30-Day Rate</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-num green" id="histStreak">0d</div>
+                <div class="stat-label">Streak</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-num amber" id="histComfort">—</div>
+                <div class="stat-label">Avg Comfort</div>
+              </div>
+            </div>
+
+            <div class="history-toolbar">
+              <div class="segmented small" role="group" aria-label="History view">
+                <button type="button" class="seg-btn active" id="btnHistListMode">List</button>
+                <button type="button" class="seg-btn" id="btnHistCalMode">Calendar</button>
+              </div>
+              <input type="search" id="histSearch" class="search-input" placeholder="Search site or note..." aria-label="Search logs" />
+              <div class="toolbar-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="btnExportCsv">CSV</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnPrintReport">Print Report</button>
+              </div>
+            </div>
+
+            <div id="historyListWrap">
+              <div id="historyList" class="history-list"></div>
+            </div>
+
+            <div id="historyCalendarWrap" hidden>
+              <div class="info-card column">
+                <div class="row-between" style="margin-bottom:12px;">
+                  <button type="button" class="btn btn-outline btn-sm" id="btnCalPrev">←</button>
+                  <strong id="calMonthTitle">December 2026</strong>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnCalNext">→</button>
+                </div>
+                <div class="cal-weekdays">
+                  <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                </div>
+                <div class="cal-grid" id="calGrid"></div>
+                <p class="card-meta" style="margin-top:10px;text-align:center;">Tap any date to add or review injections.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL: GROWTH & SUPPLIES -->
+          <div class="app-panel" id="panel-growth" role="tabpanel">
+            <div class="today-grid">
+              <!-- Growth Tracker -->
+              <div class="info-card column">
+                <div class="row-between" style="margin-bottom:12px;">
+                  <div>
+                    <div class="card-kicker">GROWTH TRACKER</div>
+                    <h3 class="card-title-lg">Height &amp; Weight</h3>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" id="btnOpenGrowthModal">+ Add Entry</button>
+                </div>
+
+                <div class="stats-row two" style="margin-bottom:12px;">
+                  <div class="stat-box compact">
+                    <div class="stat-num teal" id="growthLatestHeight">—</div>
+                    <div class="stat-label" id="growthHeightDelta">Latest height</div>
+                  </div>
+                  <div class="stat-box compact">
+                    <div class="stat-num" id="growthLatestWeight">—</div>
+                    <div class="stat-label" id="growthWeightDelta">Latest weight</div>
+                  </div>
+                </div>
+
+                <div class="chart-wrap">
+                  <svg id="growthChartSvg" viewBox="0 0 420 175" width="100%" height="175" aria-label="Height progress chart"></svg>
+                </div>
+
+                <div id="growthList" class="compact-list" style="margin-top:12px;"></div>
+              </div>
+
+              <!-- Supplies & Comfort Reference -->
+              <div class="stack">
+                <div class="info-card column">
+                  <div class="card-kicker" style="margin-bottom:10px;">SUPPLIES INVENTORY</div>
+                  <p class="card-meta" style="margin-bottom:12px;">Auto-decrements needles &amp; swabs when you log an injection.</p>
+
+                  <div class="setting-row">
+                    <div>
+                      <div class="setting-title">Sterile Needles</div>
+                      <div class="setting-desc">Alert when below 7</div>
+                    </div>
+                    <div class="stepper">
+                      <button type="button" data-supply="needles" data-delta="-1">−</button>
+                      <span id="supNeedles">28</span>
+                      <button type="button" data-supply="needles" data-delta="1">+</button>
+                    </div>
+                  </div>
+
+                  <div class="setting-row">
+                    <div>
+                      <div class="setting-title">Alcohol Swabs</div>
+                      <div class="setting-desc">For skin prep</div>
+                    </div>
+                    <div class="stepper">
+                      <button type="button" data-supply="swabs" data-delta="-1">−</button>
+                      <span id="supSwabs">30</span>
+                      <button type="button" data-supply="swabs" data-delta="1">+</button>
+                    </div>
+                  </div>
+
+                  <div class="setting-row no-border">
+                    <div>
+                      <div class="setting-title">Spare Cartridges (Fridge)</div>
+                      <div class="setting-desc">Keep at 2°C–8°C</div>
+                    </div>
+                    <div class="stepper">
+                      <button type="button" data-supply="cartridges" data-delta="-1">−</button>
+                      <span id="supCartridges">2</span>
+                      <button type="button" data-supply="cartridges" data-delta="1">+</button>
+                    </div>
+                  </div>
+
+                  <div style="margin-top:10px;">
+                    <button type="button" class="btn btn-outline btn-sm" id="btnRestockBox">+ Restock Monthly Pack (+30 needles/swabs)</button>
+                  </div>
+                </div>
+
+                <div class="info-card column">
+                  <div class="card-kicker" style="margin-bottom:8px;">DEVICE COMFORT SETTINGS NOTE</div>
+                  <p class="card-meta" style="margin-bottom:10px;">Reference note of your Easypod™ comfort settings (this app does not change the device).</p>
+                  <div class="comfort-grid">
+                    <label>Injection Speed
+                      <select id="selInjSpeed" class="setting-select full">
+                        <option value="Slow">Slow</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Fast">Fast</option>
+                      </select>
+                    </label>
+                    <label>Needle Speed
+                      <select id="selNeedleSpeed" class="setting-select full">
+                        <option value="Slow">Slow</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Fast">Fast</option>
+                      </select>
+                    </label>
+                    <label>Depth Note
+                      <input type="text" id="inputDepthNote" class="setting-input full" placeholder="e.g. 6 mm" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL: SETTINGS -->
+          <div class="app-panel" id="panel-settings" role="tabpanel">
+            <div class="settings-grid">
+              <div class="info-card column settings-card">
+                <div class="card-kicker" style="margin-bottom:8px;">REGIMEN &amp; SCHEDULE</div>
+
+                <label class="setting-row" for="inputDailyDose">
+                  <div>
+                    <div class="setting-title">Prescribed Daily Dose (mg)</div>
+                    <div class="setting-desc">Match your clinician's Easypod™ setting</div>
+                  </div>
+                  <input type="number" id="inputDailyDose" min="0.01" max="20" step="0.05" class="setting-input" />
+                </label>
+
+                <div class="setting-row column-mobile">
+                  <div>
+                    <div class="setting-title">Scheduled Injection Days</div>
+                    <div class="setting-desc">Supports daily or 6-day schedules</div>
+                  </div>
+                  <div class="dow-pills" id="scheduleDowPills"></div>
+                </div>
+
+                <label class="setting-row" for="selectCartSize">
+                  <div>
+                    <div class="setting-title">Cartridge Strength</div>
+                    <div class="setting-desc">Saizen® multi-dose size</div>
+                  </div>
+                  <select id="selectCartSize" class="setting-select">
+                    <option value="6">6 mg</option>
+                    <option value="12">12 mg</option>
+                    <option value="20">20 mg</option>
+                  </select>
+                </label>
+
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-title">Room-Temp Days Used</div>
+                    <div class="setting-desc">Max 7 cumulative days ≤ 25°C</div>
+                  </div>
+                  <div class="stepper">
+                    <button type="button" id="btnTempMinus">−</button>
+                    <span id="roomTempVal">0/7</span>
+                    <button type="button" id="btnTempPlus">+</button>
+                  </div>
+                </div>
+
+                <div class="setting-row no-border">
+                  <div>
+                    <div class="setting-title">Browser Reminder</div>
+                    <div class="setting-desc" id="reminderStatusDesc">Enable daily check-in alert</div>
+                  </div>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnEnableReminder">Notify</button>
+                </div>
+              </div>
+
+              <div class="stack">
+                <div class="info-card column">
+                  <div class="card-kicker" style="margin-bottom:8px;">PROFILES (MULTI-USER)</div>
+                  <div class="row-actions" style="margin-bottom:10px;">
+                    <input type="text" id="newProfileName" class="search-input" placeholder="e.g. Alex (Child)" />
+                    <button type="button" class="btn btn-primary btn-sm" id="btnAddProfile">Add Profile</button>
+                  </div>
+                  <div class="row-actions">
+                    <button type="button" class="btn btn-outline btn-sm" id="btnSettingsResetCart">New Cartridge Today</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="btnDeleteProfile">Delete Current Profile</button>
+                  </div>
+                </div>
+
+                <div class="info-card column">
+                  <div class="card-kicker" style="margin-bottom:8px;">BACKUP, RESTORE &amp; DEMO</div>
+                  <p class="card-meta" style="margin-bottom:12px;">Move data cleanly between your phone and computer using JSON backup files.</p>
+                  <div class="row-actions">
+                    <button type="button" class="btn btn-outline btn-sm" id="btnExportJson">Export JSON</button>
+                    <label class="btn btn-outline btn-sm" for="inputImportJson">Import JSON</label>
+                    <input type="file" id="inputImportJson" accept=".json,application/json" hidden />
+                    <button type="button" class="btn btn-outline btn-sm" id="btnSettingsSeedDemo">Load Sample Data</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="btnClearAllData">Clear Logs</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Bottom Navigation Bar (shown on < 768px) -->
+          <nav class="mobile-bottom-nav" aria-label="Mobile app navigation">
+            <button type="button" class="mb-btn active" data-tab="today"><span>⌂</span>Today</button>
+            <button type="button" class="mb-btn" data-tab="sites"><span>◎</span>Sites</button>
+            <button type="button" class="mb-btn" data-tab="history"><span>◷</span>History</button>
+            <button type="button" class="mb-btn" data-tab="growth"><span>↗</span>Growth</button>
+            <button type="button" class="mb-btn" data-tab="settings"><span>⚙</span>Settings</button>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Showcase -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <div class="eyebrow">Feature-Rich &amp; Simple</div>
+          <h2>Everything patients &amp; parents actually use</h2>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card"><h3>Backdate &amp; Edit Logs</h3><p>Forgot to log yesterday? Record any date/time, rate comfort 1–5, add notes, or edit entries anytime.</p></article>
+          <article class="feature-card"><h3>Calendar Heatmap</h3><p>See missed days and streaks at a glance in List or Monthly Calendar view, plus search &amp; print reports.</p></article>
+          <article class="feature-card"><h3>Growth &amp; Charting</h3><p>Log height (cm) and weight (kg) with a live SVG progress curve for endocrinology follow-ups.</p></article>
+          <article class="feature-card"><h3>Supplies Auto-Tracker</h3><p>Tracks sterile needles, alcohol swabs, and spare cartridges — automatically warns when running low.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cross-Platform Compatibility -->
+    <section id="platforms" class="section section-tint">
+      <div class="container">
+        <div class="section-heading">
+          <div class="eyebrow">Works Everywhere</div>
+          <h2>One companion across every mobile &amp; computer</h2>
+        </div>
+        <div class="storage-grid">
+          <div class="storage-card">
+            <div class="storage-num">Android</div>
+            <h3>Native APK + PWA</h3>
+            <p>Install the tiny native <strong>EasypodCompanion-debug.apk</strong> (Android 7.0–14) with local alarm reminders, or install the PWA from Chrome.</p>
+          </div>
+          <div class="storage-card">
+            <div class="storage-num">iPhone &amp; iPad</div>
+            <h3>Safari Home Screen App</h3>
+            <p>Open the web app in Safari → tap <strong>Share → Add to Home Screen</strong> for a full-screen offline experience on iOS/iPadOS.</p>
+          </div>
+          <div class="storage-card">
+            <div class="storage-num">PC &amp; Mac</div>
+            <h3>Desktop Browser / PWA</h3>
+            <p>Works in Chrome, Edge, Safari, and Firefox on Windows, macOS, and Linux — click <strong>Install App</strong> and export/print clinician reports easily.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download Section -->
+    <section id="download" class="section section-download">
+      <div class="container download-card">
+        <div class="download-copy">
+          <img src="icon.png" alt="Easypod Companion" class="download-icon" />
+          <div>
+            <h2>Download the Android APK</h2>
+            <p>Lightweight native Android app (`v1.1.0`), 100% offline, with reminders, site map, backdating, comfort ratings, supply counter, and CSV export.</p>
+          </div>
+        </div>
+        <div class="download-actions">
+          <a href="downloads/EasypodCompanion-debug.apk" download class="btn btn-white-solid">Download APK</a>
+          <div class="checksum-box">
+            <span>Android 7.0+ (API 24–34) · Signed v2/v3</span>
+            <span id="apkMetaLine">v1.1.0 · Ready to install</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="icon.png" alt="" width="24" height="24" />
+        <span>Easypod Companion</span>
+      </div>
+      <p>Independent tracking utility. Easypod™ and Saizen® are trademarks of Merck KGaA / EMD Serono. Not affiliated with or endorsed by Merck.</p>
+    </div>
+  </footer>
+
+  <!-- Log / Edit Injection Modal -->
+  <div class="modal-backdrop" id="logModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
+      <div class="modal-head">
+        <h3 id="logModalTitle">Log Injection</h3>
+        <button type="button" class="modal-close" data-close="logModal" aria-label="Close">×</button>
+      </div>
+      <form id="logForm" class="modal-body">
+        <input type="hidden" id="modalLogId" />
+        <div class="field-row">
+          <div class="field">
+            <label for="modalDateInput">Date</label>
+            <input type="date" id="modalDateInput" required />
+          </div>
+          <div class="field">
+            <label for="modalTimeInput">Time</label>
+            <input type="time" id="modalTimeInput" required />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="modalSiteSelect">Injection Site</label>
+            <select id="modalSiteSelect"></select>
+          </div>
+          <div class="field">
+            <label for="modalDoseInput">Dose (mg)</label>
+            <input type="number" id="modalDoseInput" min="0.01" max="20" step="0.01" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>Comfort Rating (1 = uncomfortable, 5 = painless)</label>
+          <div class="rating-row" id="modalRatingRow">
+            <button type="button" data-rate="1">1</button>
+            <button type="button" data-rate="2">2</button>
+            <button type="button" data-rate="3">3</button>
+            <button type="button" data-rate="4">4</button>
+            <button type="button" data-rate="5" class="active">5</button>
+          </div>
+        </div>
+        <label class="checkbox-field">
+          <input type="checkbox" id="modalNeedleCheck" checked />
+          <span>Attached a new sterile needle</span>
+        </label>
+        <div class="field">
+          <label for="modalNoteInput">Notes (optional)</label>
+          <textarea id="modalNoteInput" rows="2" placeholder="e.g. No sting, skin dry"></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close="logModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveLog">Save Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Prep Checklist Modal -->
+  <div class="modal-backdrop" id="checklistModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="checklistModalTitle">
+      <div class="modal-head">
+        <h3 id="checklistModalTitle">Pre-Injection Checklist</h3>
+        <button type="button" class="modal-close" data-close="checklistModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="pill-teal" id="checklistProgress" style="display:inline-block;margin-bottom:12px;">0 of 5 steps checked</div>
+        <label class="checkbox-field"><input type="checkbox" class="chk-step" /><span>Wash hands thoroughly with soap &amp; water</span></label>
+        <label class="checkbox-field"><input type="checkbox" class="chk-step" /><span>Attach a new sterile needle (check shield intact)</span></label>
+        <label class="checkbox-field"><input type="checkbox" class="chk-step" /><span>Clean chosen site &amp; allow skin to dry completely</span></label>
+        <label class="checkbox-field"><input type="checkbox" class="chk-step" /><span>Hold Easypod™ skin sensor flat against the site</span></label>
+        <label class="checkbox-field"><input type="checkbox" class="chk-step" /><span>Remove needle &amp; dispose safely in sharps container</span></label>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close="checklistModal">Close</button>
+          <button type="button" class="btn btn-primary" id="btnChecklistProceed">Proceed to Log</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Growth Entry Modal -->
+  <div class="modal-backdrop" id="growthModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="growthModalTitle">
+      <div class="modal-head">
+        <h3 id="growthModalTitle">Add Growth Measurement</h3>
+        <button type="button" class="modal-close" data-close="growthModal" aria-label="Close">×</button>
+      </div>
+      <form id="growthForm" class="modal-body">
+        <div class="field">
+          <label for="growthDateInput">Measurement Date</label>
+          <input type="date" id="growthDateInput" required />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="growthHeightInput">Height (cm)</label>
+            <input type="number" id="growthHeightInput" step="0.1" min="30" max="230" required placeholder="e.g. 134.5" />
+          </div>
+          <div class="field">
+            <label for="growthWeightInput">Weight (kg)</label>
+            <input type="number" id="growthWeightInput" step="0.1" min="5" max="200" placeholder="e.g. 31.2" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close="growthModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Measurement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

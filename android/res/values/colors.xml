@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary Medical Teal Palette -->
+    <color name="primary">#0A6C74</color>
+    <color name="primary_dark">#075259</color>
+    <color name="primary_light">#14919B</color>
+    <color name="primary_soft">#E6F4F5</color>
+    <color name="primary_soft_border">#B8DCE0</color>
+
+    <!-- Neutrals -->
+    <color name="bg_screen">#F3F7F9</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="border_subtle">#E1E8ED</color>
+    <color name="divider">#EBF0F4</color>
+    <color name="ink_primary">#102A43</color>
+    <color name="ink_secondary">#486581</color>
+    <color name="ink_muted">#829AB1</color>
+    <color name="white">#FFFFFF</color>
+
+    <!-- Semantic Status -->
+    <color name="success">#18865A</color>
+    <color name="success_soft">#E5F5EE</color>
+    <color name="warning">#B45309</color>
+    <color name="warning_soft">#FEF3C7</color>
+    <color name="danger">#C81E1E</color>
+    <color name="danger_soft">#FDE8E8</color>
+
+    <!-- Nav -->
+    <color name="nav_active">#0A6C74</color>
+    <color name="nav_inactive">#7B8FA1</color>
+</resources>
