@@ -1,0 +1,286 @@
+/* ===== v2.0.0 Modules: AR Trainer, Gamification Rewards, Nurse PSP & MARS ===== */
+
+.nav-badge {
+  margin-left: auto;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  letter-spacing: 0.04em;
+}
+
+/* AR Trainer Stage */
+.ar-stage {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: radial-gradient(circle at 50% 35%, #123e46 0%, #091d26 100%);
+  min-height: 360px;
+  display: grid;
+  place-items: center;
+}
+.ar-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ar-canvas {
+  width: 100%;
+  height: 360px;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.ar-canvas:active { cursor: grabbing; }
+
+.ar-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+}
+.ar-hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ar-hud-pill {
+  background: rgba(9, 29, 38, 0.72);
+  color: #e6f9fb;
+  border: 1px solid rgba(141, 240, 220, 0.35);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+}
+.ar-reticle {
+  align-self: center;
+  width: 190px;
+  height: 190px;
+  border-radius: 999px;
+  border: 2.5px dashed rgba(141, 240, 220, 0.9);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 999px rgba(7, 25, 34, 0.16);
+  animation: arPulse 2.2s ease-in-out infinite;
+}
+.ar-reticle-inner {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #8df0dc;
+  box-shadow: 0 0 18px #8df0dc;
+}
+.ar-hud-bot {
+  align-self: center;
+  background: rgba(9, 29, 38, 0.8);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  max-width: 90%;
+  border: 1px solid rgba(255,255,255,0.14);
+}
+@keyframes arPulse {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+
+.ar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+.hotspot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.hs-chip {
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.hs-chip.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.ar-step-box {
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  border-radius: 13px;
+  padding: 13px;
+}
+.ar-step-box h4 { margin: 4px 0; font-size: 15px; }
+.ar-step-box p { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+
+/* Quiz */
+.quiz-q {
+  padding: 11px;
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+  background: var(--card-2);
+  margin-bottom: 9px;
+}
+.quiz-q p { margin: 0 0 8px; font-weight: 700; font-size: 13px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 5px; }
+.quiz-opt {
+  text-align: left;
+  font: inherit;
+  font-size: 12.5px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+.quiz-opt.correct { background: var(--green-soft); border-color: var(--green); color: var(--green); font-weight: 700; }
+.quiz-opt.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+
+/* Gamification Rewards */
+.level-banner {
+  background: linear-gradient(135deg, #0a6c74 0%, #14919b 58%, #1e8f6d 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.level-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.2);
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+}
+.level-left { display: flex; align-items: center; gap: 16px; }
+.level-name { font-size: 22px; font-weight: 800; margin: 2px 0; }
+.xp-bar-wrap { width: 260px; max-width: 100%; }
+.xp-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.24); overflow: hidden; margin-top: 6px; }
+.xp-fill { height: 100%; background: #8df0dc; border-radius: 999px; transition: width 0.3s ease; }
+
+.sticker-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+.sticker-cell {
+  background: var(--card-2);
+  border: 1px solid var(--divider);
+  border-radius: 14px;
+  padding: 10px 4px;
+}
+.sticker-cell.earned {
+  background: var(--amber-soft);
+  border-color: rgba(180,83,9,0.35);
+}
+.sticker-star { font-size: 24px; line-height: 1.1; filter: grayscale(1); opacity: 0.3; }
+.sticker-cell.earned .sticker-star { filter: none; opacity: 1; }
+
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+.badge-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 14px 10px;
+  text-align: center;
+  transition: transform 0.15s ease;
+}
+.badge-card.locked { opacity: 0.55; }
+.badge-card.unlocked { border-color: var(--primary-light); background: var(--primary-soft); }
+.badge-emoji { font-size: 30px; margin-bottom: 6px; }
+.badge-title { font-size: 12.5px; font-weight: 800; }
+.badge-desc { font-size: 11px; color: var(--ink-muted); margin-top: 3px; }
+
+/* Confetti Burst Canvas */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 150;
+}
+
+/* PSP & MARS Survey */
+.mars-domain-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--divider);
+  font-size: 13px;
+}
+.mars-domain-row:last-child { border-bottom: none; }
+.star-rate { display: inline-flex; gap: 4px; }
+.star-btn {
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--ink-muted);
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.star-btn.active {
+  background: #d97706;
+  border-color: #d97706;
+  color: #fff;
+}
+.study-cite {
+  background: var(--card-2);
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.study-cite a { color: var(--primary-light); font-weight: 700; text-decoration: none; }
+.study-cite a:hover { text-decoration: underline; }
+
+@media (max-width: 1020px) {
+  .badges-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 640px) {
+  .badges-grid { grid-template-columns: repeat(2, 1fr); }
+  .sticker-row { grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .sticker-star { font-size: 18px; }
+  .mars-domain-row { flex-direction: column; align-items: flex-start; }
+  .ar-canvas, .ar-stage { min-height: 290px; height: 290px; }
+}

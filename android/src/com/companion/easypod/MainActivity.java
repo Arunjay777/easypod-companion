@@ -17,6 +17,7 @@ import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -31,11 +32,13 @@ import java.nio.charset.StandardCharsets;
 public class MainActivity extends Activity {
     private static final int REQ_NOTIF_PERM = 301;
     private static final int REQ_FILE_PICK = 302;
+    private static final int REQ_CAMERA_PERM = 303;
     private static final String PREFS = "easypod_pro_native_store";
     private static final String KEY_JSON = "app_state_json";
 
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
+    private PermissionRequest pendingWebPermission;
     private int pendingRemHour = 20;
     private int pendingRemMin = 0;
 
@@ -65,6 +68,18 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> {
+                    if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                        pendingWebPermission = request;
+                        requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAMERA_PERM);
+                    } else {
+                        request.grant(request.getResources());
+                    }
+                });
+            }
+
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                                              FileChooserParams params) {
@@ -120,6 +135,14 @@ public class MainActivity extends Activity {
                 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             ReminderScheduler.scheduleDaily(this, pendingRemHour, pendingRemMin);
             Toast.makeText(this, "Daily reminder enabled", Toast.LENGTH_SHORT).show();
+        } else if (requestCode == REQ_CAMERA_PERM && pendingWebPermission != null) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                pendingWebPermission.grant(pendingWebPermission.getResources());
+            } else {
+                pendingWebPermission.deny();
+                Toast.makeText(this, "Camera denied — Interactive 3D mode stays available", Toast.LENGTH_SHORT).show();
+            }
+            pendingWebPermission = null;
         }
     }
 

@@ -13,6 +13,7 @@
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="extras.css" />
 </head>
 <body>
   <div class="app-layout">
@@ -59,6 +60,19 @@
         <button type="button" class="nav-item" data-view="travel">
           <svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
           <span>Travel &amp; Reminders</span>
+        </button>
+        <button type="button" class="nav-item" data-view="ar">
+          <svg viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.18l6.5 3.61L12 11.4 5.5 7.79 12 4.18zM5 9.48l6 3.33v6.86l-6-3.33V9.48zm8 10.19v-6.86l6-3.33v6.86l-6 3.33z"/></svg>
+          <span>AR Trainer</span>
+          <span class="nav-badge">NEW</span>
+        </button>
+        <button type="button" class="nav-item" data-view="rewards">
+          <svg viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+          <span>Rewards &amp; Streaks</span>
+        </button>
+        <button type="button" class="nav-item" data-view="psp">
+          <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          <span>Nurse / PSP Hub</span>
         </button>
         <button type="button" class="nav-item" data-view="settings">
           <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54A.48.48 0 0 0 14 2h-4a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.5.5 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h4c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
@@ -223,8 +237,10 @@
               <div class="sup-mini"><strong id="dashSupCarts">2</strong><span>Spares</span></div>
             </div>
             <div class="quick-tools">
-              <button type="button" class="tool-chip" data-jump="travel">✈ Travel Calculator</button>
-              <button type="button" class="tool-chip" data-jump="growth">📏 Growth Chart</button>
+              <button type="button" class="tool-chip" data-jump="ar">◈ AR Trainer</button>
+              <button type="button" class="tool-chip" data-jump="rewards">★ Rewards</button>
+              <button type="button" class="tool-chip" data-jump="psp">✚ Nurse / PSP</button>
+              <button type="button" class="tool-chip" data-jump="travel">✈ Travel Plan</button>
               <button type="button" class="tool-chip" id="btnDashPrint">🖨 Clinic Report</button>
               <button type="button" class="tool-chip" id="btnDashCsv">↓ Export CSV</button>
             </div>
@@ -563,6 +579,196 @@
         </div>
       </section>
 
+      <!-- VIEW: AR & 3D DEVICE TRAINER -->
+      <section class="view" id="view-ar">
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3>Easypod AR Interactive Trainer</h3>
+              <span class="pill teal" id="arModeBadge">3D VIRTUAL</span>
+            </div>
+
+            <div class="segmented">
+              <button type="button" class="seg-btn active" id="btnArMode3d">3D Interactive Model</button>
+              <button type="button" class="seg-btn" id="btnArModeCam">Live Camera AR</button>
+            </div>
+
+            <div class="ar-stage" id="arStage">
+              <video id="arVideo" class="ar-video" autoplay playsinline muted hidden></video>
+              <canvas id="arCanvas" class="ar-canvas" width="520" height="360"></canvas>
+              <div class="ar-hud" id="arHud" hidden>
+                <div class="ar-hud-top">
+                  <span class="ar-hud-pill" id="arHudGuideLabel">AR Guide: Skin Sensor Alignment</span>
+                  <span class="ar-hud-pill">90° FLAT</span>
+                </div>
+                <div class="ar-reticle"><div class="ar-reticle-inner"></div></div>
+                <div class="ar-hud-bot" id="arHudTip">Align this ring on a clean, dry subcutaneous site (2–3 cm from navel).</div>
+              </div>
+            </div>
+
+            <div class="ar-controls">
+              <button type="button" class="btn btn-primary btn-sm" id="btnArCamToggle" hidden>Start Camera AR</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnArFlipCam" hidden>Flip Camera</button>
+              <select id="arGuideSelect" class="input-inline" hidden>
+                <option value="sensor">Skin Sensor Alignment (90°)</option>
+                <option value="abdomen">Abdomen Safe Zone (Avoid Navel)</option>
+                <option value="thigh">Thigh Outer Third Zone</option>
+                <option value="needle">Needle Cap Attachment Check</option>
+              </select>
+              <button type="button" class="btn btn-outline btn-sm" id="btnArAutoSpin">Pause Rotation</button>
+              <span class="tiny-note" id="arHintText">Drag on the 3D device to rotate 360° or tap a part below.</span>
+            </div>
+
+            <div class="hotspot-chips" id="arHotspots"></div>
+          </div>
+
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-head">
+                <h3>Guided Training Steps</h3>
+                <span class="pill green" id="arStepProg">1 / 5</span>
+              </div>
+              <div class="ar-step-box">
+                <span class="pill teal" id="arStepBadge">STEP 1</span>
+                <h4 id="arStepTitle">Inspect Cartridge &amp; Device</h4>
+                <p id="arStepDesc">Confirm Saizen® cartridge is clear, colorless, unexpired, and at comfortable temperature.</p>
+              </div>
+              <div class="btn-row" style="margin-top:12px;">
+                <button type="button" class="btn btn-outline btn-sm" id="btnArStepPrev">← Prev</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnArStepNext">Next Step →</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnArMarkComplete">Mark Complete (+50 XP)</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Readiness Quiz</h3>
+                <span class="pill amber" id="quizScoreBadge">0 / 5</span>
+              </div>
+              <div id="arQuizBox"></div>
+              <p class="tiny-note">Completing training awards the <strong>AR Graduate</strong> badge in Rewards.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: GAMIFICATION & REWARDS -->
+      <section class="view" id="view-rewards">
+        <div class="stack-col">
+          <div class="level-banner">
+            <div class="level-left">
+              <div class="level-avatar" id="rwAvatar">🦸</div>
+              <div>
+                <div class="hero-date" id="rwLevelTag">LEVEL 1</div>
+                <div class="level-name" id="rwLevelTitle">Starter Explorer</div>
+                <div style="font-size:12.5px;color:#d5f1f4;" id="rwXpSummary">0 XP total · Keep going!</div>
+              </div>
+            </div>
+            <div class="xp-bar-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;">
+                <span>Next Level</span>
+                <span id="rwXpPct">0%</span>
+              </div>
+              <div class="xp-track"><div class="xp-fill" id="rwXpFill" style="width:0%"></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Weekly Sticker Star Chart</h3>
+              <button type="button" class="btn btn-outline btn-sm" id="btnCelebrate">Celebrate 🎉</button>
+            </div>
+            <div class="sticker-row" id="rwStickerRow"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Achievement Badges</h3>
+              <span class="pill teal" id="rwBadgeCount">0 / 10 unlocked</span>
+            </div>
+            <div class="badges-grid" id="rwBadgesGrid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Daily Encouragement</h3></div>
+            <p id="rwQuote" style="margin:0;font-size:15px;font-weight:650;color:var(--primary-light);"></p>
+            <p class="tiny-note">Gamification implemented per nurse feedback from the Easypod AR study (JMIR Nursing 2023).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: NURSE-LED PSP SUPPORT & MARS SURVEY -->
+      <section class="view" id="view-psp">
+        <div class="two-col-grid">
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-head">
+                <h3>First-Week Patient Onboarding</h3>
+                <span class="pill teal" id="pspOnboardPct">0 / 7</span>
+              </div>
+              <div class="progress-track" style="margin:0 0 12px;"><div class="progress-fill" id="pspOnboardBar" style="width:0%"></div></div>
+              <div id="pspOnboardList" class="check-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Nurse / Telehealth Check-In Log</h3></div>
+              <form id="pspCallForm" class="form-stack">
+                <div class="form-row-2">
+                  <label class="field"><span>Date</span><input type="date" id="pspDate" required /></label>
+                  <label class="field"><span>Channel</span>
+                    <select id="pspChannel">
+                      <option>Video Telehealth</option>
+                      <option>Phone Call</option>
+                      <option>In-Person Clinic</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="field"><span>PSP Nurse / Educator Name</span><input type="text" id="pspNurseName" placeholder="e.g. Nurse Maya" required /></label>
+                <label class="field"><span>Summary &amp; Next Action</span><textarea id="pspSummary" rows="2" placeholder="Reviewed AR training, injection site rotation, next call in 2 weeks..." required></textarea></label>
+                <button type="submit" class="btn btn-primary btn-sm">Log Nurse Check-In</button>
+              </form>
+              <div id="pspCallsList" class="row-list" style="margin-top:12px;"></div>
+            </div>
+          </div>
+
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-head">
+                <h3>MARS-Adapted Usability Survey</h3>
+                <span class="pill green" id="marsOverallBadge">Mean: —</span>
+              </div>
+              <p class="muted" style="margin-bottom:8px;">Rate the companion app (1 = Inadequate · 5 = Excellent), modeled on the Mobile App Rating Scale (MARS).</p>
+              <div id="marsRatingsBox"></div>
+              <label class="field" style="margin-top:10px;"><span>Evaluator Role</span>
+                <select id="marsRole">
+                  <option>PSP Nurse / Clinician</option>
+                  <option>Parent / Caregiver</option>
+                  <option>Patient</option>
+                  <option>Student / Researcher</option>
+                </select>
+              </label>
+              <label class="field" style="margin-top:8px;"><span>Qualitative Feedback</span>
+                <textarea id="marsFeedback" rows="2" placeholder="Strengths, usability notes, feature suggestions..."></textarea>
+              </label>
+              <div class="btn-row" style="margin-top:10px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnSubmitMars">Save Evaluation</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnExportMarsCsv">Export MARS CSV</button>
+              </div>
+              <div id="marsChartBox" style="margin-top:14px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Evidence Base Citation</h3></div>
+              <div class="study-cite">
+                <strong>Baños RM, Peltonen L-M, Martin B, Koledova E.</strong><br/>
+                <em>An Augmented Reality Mobile App (Easypod AR) as a Complementary Tool in the Nurse-Led Integrated Support of Patients Receiving Recombinant Human Growth Hormone: Usability and Validation Study.</em><br/>
+                <em>JMIR Nursing.</em> 2023;6:e44355 · DOI: <a href="https://doi.org/10.2196/44355" target="_blank" rel="noopener">10.2196/44355</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- VIEW 8: SETTINGS & APK -->
       <section class="view" id="view-settings">
         <div class="two-col-grid">
@@ -618,7 +824,7 @@
                 </div>
               </div>
               <div class="btn-row" style="margin-top:12px;">
-                <a href="downloads/EasypodCompanion-debug.apk" download class="btn btn-primary">Download Android APK (v1.2.0)</a>
+                <a href="downloads/EasypodCompanion-debug.apk" download class="btn btn-primary">Download Android APK (v2.0.0)</a>
               </div>
               <p class="tiny-note" style="margin-top:10px;">iPhone/iPad: Safari → Share → <strong>Add to Home Screen</strong> · Desktop: Chrome/Edge → <strong>Install App</strong></p>
             </div>
@@ -635,10 +841,10 @@
   <!-- Mobile Fixed Bottom Navigation -->
   <nav class="mobile-nav" aria-label="Mobile navigation">
     <button type="button" class="mnav-item active" data-view="dashboard"><span>⊞</span>Home</button>
-    <button type="button" class="mnav-item" data-view="sites"><span>◎</span>Sites</button>
+    <button type="button" class="mnav-item" data-view="ar"><span>◈</span>AR</button>
     <button type="button" class="mnav-item mnav-add" data-view="log"><span>+</span>Log</button>
-    <button type="button" class="mnav-item" data-view="history"><span>◷</span>History</button>
-    <button type="button" class="mnav-item" data-view="cartridge"><span>⌸</span>Stock</button>
+    <button type="button" class="mnav-item" data-view="rewards"><span>★</span>Rewards</button>
+    <button type="button" class="mnav-item" data-view="psp"><span>✚</span>PSP</button>
   </nav>
 
   <!-- Guided Injection Session Modal -->
@@ -690,6 +896,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
   <script src="app.js"></script>
+  <script src="extras.js"></script>
 </body>
 </html>

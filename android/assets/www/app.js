@@ -271,6 +271,9 @@
       cartridge: ["Cartridge & Stock", "Volume gauge, room-temp timer & inventory"],
       growth: ["Growth & Clinic", "Height/weight velocity & doctor prep"],
       travel: ["Travel & Reminders", "Packing calculator & daily alarms"],
+      ar: ["AR Device Trainer", "Interactive 3D model, live camera AR & quiz"],
+      rewards: ["Rewards & Streaks", "XP, badges, sticker chart & encouragement"],
+      psp: ["Nurse / PSP Hub", "Onboarding, telehealth log & MARS survey"],
       settings: ["Settings & APK", "Profiles, backup & device installs"]
     };
     $("pageTitle").textContent = meta[next][0];
